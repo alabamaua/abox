@@ -4,7 +4,7 @@ image:
   # localhost:5001 is that registry by the name both containerd (certs.d,
   # scripts/registry.sh) and atelet (--localhost-registry-replacement) map.
   repository: localhost:5001/alwayson
-  digest: sha256:6730575c36c58c12531496b5ba7daafea32430991932e98d1cd32c490a4b1a0c
+  digest: sha256:0961d43e1f09149da6c81eba586402c2eb7819c4dafb7df65a74cdbd3aead07a
 workspace: abox
 xrayMap: trial-triage-services
 # Claude over the Messages API, keyed by ANTHROPIC_API_KEY (Secret
