@@ -1,0 +1,33 @@
+$ kubectl -n xray get memorycells
+NAME                               KIND                   STATUS   SCOPE     INDEXED   AGE
+a-6a88952289d4eb24c211da9f946f95   x-ray-agent            active   private             40m
+a-8bcbbb79004cf7fc6abbe4e9197730   x-ray-agent            active   private             40m
+a-e420e5103801e3f4335db537f73903   x-ray-agent            active   private             42m
+n-07c4310d1eec113a2713bbdea56e94   note                   active   private             25s
+n-86b51f985cca508bcb9e047ea747e4   note                   active   private             15m
+n-871503edfbac5884199295dbfa5272   note                   active   private             19m
+n-a4c7e3989d66a474dd62fcf28d4833   note                   active   private             16m
+n-b7f548e1dd9278d018db11e340f8e0   note                   active   private             10m
+n-ba1236de76d33e01b931827444077a   note                   active   private             19m
+n-c80a2dd22320b1d3f2d28d9647eb0e   note                   active   private             20m
+n-ead08953c9831b28a1e23a89e15660   note                   active   private             11m
+t-36412edb09aa9446a84afe984a5234   x-ray-tenant           active   private             40m
+t-91067a8ce060a8dcc002d5e3621d33   x-ray-tenant           active   private             40m
+xray-system-configuration          system_configuration   active   system              42m
+
+# notes-map 7c511a… = Deployment (tenant alwayson), d61ace… = AX Task (tenant alwayson-ate)
+CREATED                NAME                               KIND                   MAP                                TITLE
+2026-12-14T22:14:10Z   xray-system-configuration          system_configuration   <none>                             X-Ray Voice Session System Prompt
+2026-12-14T22:14:30Z   a-e420e5103801e3f4335db537f73903   x-ray-agent            <none>                             admin
+2026-12-14T22:16:14Z   a-8bcbbb79004cf7fc6abbe4e9197730   x-ray-agent            <none>                             alwayson
+2026-12-14T22:16:14Z   t-36412edb09aa9446a84afe984a5234   x-ray-tenant           <none>                             alwayson
+2026-12-14T22:16:15Z   t-91067a8ce060a8dcc002d5e3621d33   x-ray-tenant           <none>                             alwayson-ate
+2026-12-14T22:16:15Z   a-6a88952289d4eb24c211da9f946f95   x-ray-agent            <none>                             alwayson-ate
+2026-12-14T22:36:29Z   n-c80a2dd22320b1d3f2d28d9647eb0e   note                   7c511a3fe64c77767cbc7be753c55b1d   system prompt chat-system-prompt
+2026-12-14T22:36:45Z   n-ba1236de76d33e01b931827444077a   note                   d61ace2f08b1b7bdb55add959dbdf36e   system prompt chat-system-prompt
+2026-12-14T22:36:59Z   n-871503edfbac5884199295dbfa5272   note                   7c511a3fe64c77767cbc7be753c55b1d   system prompt reflection-system-prompt
+2026-12-14T22:40:10Z   n-a4c7e3989d66a474dd62fcf28d4833   note                   d61ace2f08b1b7bdb55add959dbdf36e   system prompt reflection-system-prompt
+2026-12-14T22:41:06Z   n-86b51f985cca508bcb9e047ea747e4   note                   7c511a3fe64c77767cbc7be753c55b1d   health abox
+2026-12-14T22:45:09Z   n-ead08953c9831b28a1e23a89e15660   note                   d61ace2f08b1b7bdb55add959dbdf36e   health abox
+2026-12-14T22:46:03Z   n-b7f548e1dd9278d018db11e340f8e0   note                   d61ace2f08b1b7bdb55add959dbdf36e   usage claude-sonnet-5-5 2026-12-14
+2026-12-14T22:56:06Z   n-07c4310d1eec113a2713bbdea56e94   note                   7c511a3fe64c77767cbc7be753c55b1d   usage claude-sonnet-5-5 2026-12-14

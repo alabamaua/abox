@@ -1,0 +1,15 @@
+523dc08 alwayson: update egress header injection for Anthropic SDK v2
+e582ac0 alwayson: update image digest in chart values
+c4ec683 alwayson: switch from Gemini to Anthropic Claude (Messages API)
+e5ee396 alwayson 0.1.1: make the entrypoint executable for the image's user
+3e66317 alwayson: Helm chart installed by Flux, as a pod and as an AX Task
+4fd6187 bootstrap: follow this branch's release stream, so make run installs AX
+129bfd3 releases: add AX, with AX Studio on the host
+b29cb3b alwayson: run the agent as a Deployment or an Agent Substrate actor
+7de482e bootstrap: use the artifact name CI publishes (releases-kagent-1.0)
+cffafbc bootstrap: follow this branch's release stream by default
+64309e7 x-ray: token mode and a gateway route instead of dev mode
+471d91a docs: refresh README, CODEBASE and CONTRIBUTING to match the repo
+075476b setup.sh: skip installing OpenTofu and kind when already present
+7590787 Bundle: ego and x-ray instead of Phoenix, Qdrant, agentregistry; latest agentgateway and Flux
+bb172dc Move to kagent 1.0.1 on Agent Substrate 1.0.1

@@ -1,0 +1,115 @@
+$ ax --context kind-abox ssh sample-sandbox -- sh -c echo "evidence $(date -u +%FT%TZ)" > /workspace/marker; cat /workspace/started /workspace/marker
+sh: 1: cannot create /workspace/marker: Permission denied
+Mon Dec 14 22:29:48 UTC 2026
+keep-me
+
+$ ax --context kind-abox suspend task sample-sandbox
+task.ax.io/sample-sandbox suspended
+
+$ ax --context kind-abox get task sample-sandbox
+apiVersion: ax.io/v1alpha1
+kind: Task
+metadata:
+    name: sample-sandbox
+    atespace: default
+    createTime: 2026-12-14T22:29:28.407491250Z
+    uid: d627b820-e08c-482a-9c54-bf1b97fd8d27
+    updateTime: 2026-12-14T22:29:28.407491250Z
+spec:
+    profile:
+        image: ghcr.io/google/ax/ax-runner@sha256:a01acd89df60235eae7675ab9fa7883c6f2e19488745d4c74aa3e6974aadab25
+    commands:
+        - sh
+        - -c
+        - echo hello from $ENVIRONMENT; uname -a; date > /workspace/started; sleep 3600
+    env:
+        - name: ENVIRONMENT
+          value: abox-ax-sandbox
+    debug: true
+    sessionId: d627b820-e08c-482a-9c54-bf1b97fd8d27
+status:
+    actor: sample-sandbox
+    actorUid: a0e23e55-3a7f-4800-9cad-90625d387949
+    ateTemplate:
+        name: ax-c9f44f373cb6cc59
+        atespace: default
+    conditions:
+        - type: WorkspaceReady
+          status: "True"
+          updateTime: 2026-12-14T22:29:28.396657042Z
+          reason: SetupComplete
+          message: Workspace requires no setup
+        - type: Ready
+          status: "False"
+          updateTime: 2026-12-14T22:55:43.780538591Z
+          reason: Suspended
+          message: Actor is suspended
+    state: TASK_STATE_SUSPENDED
+    attempt: 1
+    resolvedArgv:
+        - sh
+        - -c
+        - echo hello from $ENVIRONMENT; uname -a; date > /workspace/started; sleep 3600
+
+$ ax --context kind-abox resume task sample-sandbox
+task.ax.io/sample-sandbox resumed
+
+$ ax --context kind-abox get task sample-sandbox
+apiVersion: ax.io/v1alpha1
+kind: Task
+metadata:
+    name: sample-sandbox
+    atespace: default
+    createTime: 2026-12-14T22:29:28.407491250Z
+    uid: d627b820-e08c-482a-9c54-bf1b97fd8d27
+    updateTime: 2026-12-14T22:29:28.407491250Z
+spec:
+    profile:
+        image: ghcr.io/google/ax/ax-runner@sha256:a01acd89df60235eae7675ab9fa7883c6f2e19488745d4c74aa3e6974aadab25
+    commands:
+        - sh
+        - -c
+        - echo hello from $ENVIRONMENT; uname -a; date > /workspace/started; sleep 3600
+    env:
+        - name: ENVIRONMENT
+          value: abox-ax-sandbox
+    debug: true
+    sessionId: d627b820-e08c-482a-9c54-bf1b97fd8d27
+status:
+    actor: sample-sandbox
+    actorUid: a0e23e55-3a7f-4800-9cad-90625d387949
+    ateTemplate:
+        name: ax-c9f44f373cb6cc59
+        atespace: default
+    conditions:
+        - type: WorkspaceReady
+          status: "True"
+          updateTime: 2026-12-14T22:29:28.396657042Z
+          reason: SetupComplete
+          message: Workspace requires no setup
+        - type: Ready
+          status: "True"
+          updateTime: 2026-12-14T22:55:44.624065508Z
+          reason: TaskRunning
+          message: Task is running and its workspace is ready
+    state: TASK_STATE_RUNNING
+    attempt: 1
+    resolvedArgv:
+        - sh
+        - -c
+        - echo hello from $ENVIRONMENT; uname -a; date > /workspace/started; sleep 3600
+
+$ ax --context kind-abox ssh sample-sandbox -- sh -c echo after resume:; cat /workspace/started /workspace/marker
+after resume:
+Mon Dec 14 22:55:44 UTC 2026
+keep-me
+
+$ ax --context kind-abox describe gateway alwayson
+Name:         alwayson
+Atespace:     default
+Egress Rules:
+  - tlsPassthrough: kubernetes.default.svc.cluster.local
+  - https: agentgateway-external.agentgateway-system.svc.cluster.local
+  - https: api.anthropic.com
+  - https: api.github.com, raw.githubusercontent.com
+

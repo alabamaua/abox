@@ -1,0 +1,19 @@
+$ kubectl -n alwayson get deploy alwayson (image + args)
+localhost:5001/alwayson@sha256:0961d43e1f09149da6c81eba586402c2eb7819c4dafb7df65a74cdbd3aead07a
+["--log-format=json","--llm=anthropic","--claude-model=sonnet","--github-owner=","--workspace=abox","--mcp-listen=:8090","--mcp-server=xray=http://xray.xray.svc.cluster.local/mcp/t/alwayson","--mcp-server=k8s=cmd:kubernetes-mcp-server --config /etc/alwayson/k8s-mcp.toml","--mcp-server=gh=cmd:github-mcp-server stdio --read-only","--xray-map=trial-triage-services","--reflection-prompt-seed=/etc/alwayson/prompts/reflection-system-prompt.md","--chat-prompt-seed=/etc/alwayson/prompts/chat-system-prompt.md"]
+
+$ kubectl -n alwayson logs deploy/alwayson | grep "mcp server connected|Messages API"
+{"level":"info","component":"mcp-client","server":"xray","serverName":"recall-mcp","serverVersion":"0.1.0","tools":["forget","get_graph_impact","get_graph_node","get_graph_risk","get_graph_stats","get_skill","list_skills","recall","remember","search_graph","search_graph_docs","update_code_graph"],"time":"2026-12-14T22:40:00Z","message":"mcp server connected"}
+{"level":"info","component":"mcp-client","server":"k8s","serverName":"kubernetes-mcp-server","serverVersion":"","tools":["api_resources_list","configuration_view","events_list","namespaces_list","nodes_log","nodes_stats_summary","nodes_top","pods_get","pods_list","pods_list_in_namespace","pods_log","pods_top","projects_list","resources_get","resources_list"],"time":"2026-12-14T22:40:00Z","message":"mcp server connected"}
+{"level":"info","component":"mcp-client","server":"gh","serverName":"github-mcp-server","serverVersion":"v2.3.0","tools":["get_commit","get_file_contents","get_label","get_latest_release","get_me","get_release_by_tag","get_tag","get_team_members","get_teams","issue_read","list_branches","list_commits","list_issue_fields","list_issue_types","list_issues","list_pull_requests","list_releases","list_repository_collaborators","list_tags","pull_request_read","search_code","search_commits","search_issues","search_pull_requests","search_repositories","search_users","ui_get"],"time":"2026-12-14T22:40:01Z","message":"mcp server connected"}
+{"level":"info","llm":"anthropic","model":"claude-sonnet-5-5","time":"2026-12-14T22:40:01Z","message":"decisions, reflection and chat use the Claude Messages API"}
+{"level":"info","component":"ui","prompt_key":"chat-system-prompt","file":"/etc/alwayson/prompts/chat-system-prompt.md","memory_map":"session","time":"2026-12-14T22:40:01Z","message":"synced chat system prompt into x-ray memory"}
+
+$ ax describe gateway alwayson
+Name:         alwayson
+Atespace:     default
+Egress Rules:
+  - tlsPassthrough: kubernetes.default.svc.cluster.local
+  - https: agentgateway-external.agentgateway-system.svc.cluster.local
+  - https: api.anthropic.com
+  - https: api.github.com, raw.githubusercontent.com

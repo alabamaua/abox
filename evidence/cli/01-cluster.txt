@@ -1,0 +1,75 @@
+# captured 2026-12-14T22:56:30Z  branch feat/ax-studio-lab @ 523dc08
+$ kubectl get nodes -o wide
+NAME                 STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION            CONTAINER-RUNTIME
+abox-control-plane   Ready    control-plane   44m   v1.37.0   172.19.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+abox-worker          Ready    <none>          44m   v1.37.0   172.19.0.4    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+abox-worker2         Ready    <none>          44m   v1.37.0   172.19.0.3    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+
+$ flux get helmreleases -A
+NAMESPACE                       	NAME             	REVISION          	SUSPENDED	READY	MESSAGE                                                                                                                                  
+agentgateway-system             	agentgateway     	1.8.1+3ad5431a1b83	False    	True 	Helm install succeeded for release agentgateway-system/agentgateway.v1 with chart agentgateway@1.8.1+3ad5431a1b83                       	
+agentgateway-system             	agentgateway-crds	1.8.1+34274cfca7f1	False    	True 	Helm install succeeded for release agentgateway-system/agentgateway-crds.v1 with chart agentgateway-crds@1.8.1+34274cfca7f1             	
+alwayson                        	alwayson         	0.2.1797288157    	False    	True 	Helm upgrade succeeded for release alwayson/alwayson.v3 with chart alwayson@0.2.1797288157                                              	
+ate-system                      	substrate        	1.0.1+336c12f7f265	False    	True 	Helm install succeeded for release ate-system/substrate.v1 with chart substrate@1.0.1+336c12f7f265                                      	
+ate-system                      	substrate-atelet 	1.0.1+233e1ed8f74a	False    	True 	Helm upgrade succeeded for release ate-system/substrate-atelet.v2 with chart substrate-atelet@1.0.1+233e1ed8f74a                        	
+ate-system                      	substrate-crds   	1.0.1+3ed670bacd56	False    	True 	Helm install succeeded for release ate-system/substrate-crds.v1 with chart substrate-crds@1.0.1+3ed670bacd56                            	
+ego                             	ego              	0.10.9            	False    	True 	Helm install succeeded for release ego/ego.v1 with chart ego@0.10.9                                                                     	
+kagent                          	kagent           	1.0.1+1c491dde742b	False    	True 	Helm install succeeded for release kagent/kagent.v1 with chart kagent@1.0.1+1c491dde742b                                                	
+kagent                          	kagent-crds      	1.0.1+6fda1c3d10eb	False    	True 	Helm install succeeded for release kagent/kagent-crds.v1 with chart kagent-crds@1.0.1+6fda1c3d10eb                                      	
+podcertificate-controller-system	substrate-podcert	1.0.1+366b0431ed99	False    	True 	Helm install succeeded for release podcertificate-controller-system/substrate-podcert.v1 with chart substrate-podcert@1.0.1+366b0431ed99	
+xray                            	xray             	2.12.0            	False    	True 	Helm install succeeded for release xray/xray.v1 with chart xray@2.12.0                                                                  	
+
+$ kubectl get pods -A (non kube-system)
+NAMESPACE                          NAME                                         READY   STATUS      RESTARTS   AGE
+agentgateway-system                agentgateway-749b485c89-zzh79                1/1     Running     0          42m
+agentgateway-system                agentgateway-external-546779f596-26tth       1/1     Running     0          42m
+alwayson                           alwayson-d45c67446-gkzr5                     1/1     Running     0          16m
+ate-system                         ate-api-server-76dd8c74f-fkmg7               2/2     Running     0          41m
+ate-system                         ate-api-server-76dd8c74f-kfs9n               2/2     Running     0          41m
+ate-system                         ate-controller-88d8cf4b9-grb7x               1/1     Running     0          41m
+ate-system                         ate-idp-server-9fc74464c-fhms2               1/1     Running     0          41m
+ate-system                         ate-idp-server-9fc74464c-qxwp2               1/1     Running     0          41m
+ate-system                         atelet-2zdgf                                 2/2     Running     0          36m
+ate-system                         atelet-gplhf                                 2/2     Running     0          36m
+ate-system                         atenet-egress-f59d869cc-dhbqq                1/1     Running     0          41m
+ate-system                         atenet-router-556c5ff957-rm4pg               1/1     Running     0          41m
+ate-system                         k8s-credential-provider-66b6bbfd48-pwxqh     1/1     Running     0          41m
+ate-system                         rustfs-545745bdf6-lc986                      1/1     Running     0          41m
+ate-system                         rustfs-bucket-init-n8tdb                     0/1     Completed   0          41m
+ax-system                          ax-postgres-0                                1/1     Running     0          42m
+ax-system                          ax-server-89d994bf9-zfqtk                    1/1     Running     0          42m
+default                            ax-pool-6686f859f-qv4m2                      1/1     Running     0          41m
+default                            ax-pool-6686f859f-t69gw                      1/1     Running     0          41m
+ego                                ego-76c9c98f47-ld2jj                         1/1     Running     0          42m
+flux-operator-bootstrap            flux-operator-bootstrap-d4tnt                0/1     Completed   0          43m
+flux-system                        flux-operator-f97855f5b-26546                1/1     Running     0          43m
+flux-system                        helm-controller-668b7c4995-4mdck             1/1     Running     0          43m
+flux-system                        kustomize-controller-54d4975c69-jv45z        1/1     Running     0          43m
+flux-system                        notification-controller-7cd6f8948-vvg46      1/1     Running     0          43m
+flux-system                        source-controller-7c989d8967-xh7wd           1/1     Running     0          43m
+kagent                             kagent-controller-5887b7c798-lgqhj           1/1     Running     0          40m
+kagent                             kagent-default-7965d96fb5-hgxpq              1/1     Running     0          40m
+kagent                             kagent-postgresql-0                          1/1     Running     0          42m
+kagent                             kagent-tools-5b7c6fbcc5-bzdjg                1/1     Running     0          40m
+kagent                             kagent-ui-76d77fc794-cmtmg                   1/1     Running     0          40m
+local-path-storage                 local-path-provisioner-75f7fc7dc5-l54kj      1/1     Running     0          44m
+podcertificate-controller-system   podcertificate-controller-7cddf4844-qkwrl    1/1     Running     0          42m
+xray                               xray-6969888797-dvgdr                        2/2     Running     0          42m
+
+$ kubectl get crd (substrate/kagent/xray/agentgateway)
+customresourcedefinition.apiextensions.k8s.io/agentgatewaybackends.agentgateway.dev
+customresourcedefinition.apiextensions.k8s.io/agentgatewaymodels.agentgateway.dev
+customresourcedefinition.apiextensions.k8s.io/agentgatewayparameters.agentgateway.dev
+customresourcedefinition.apiextensions.k8s.io/agentgatewaypolicies.agentgateway.dev
+customresourcedefinition.apiextensions.k8s.io/agents.api.kagent.dev
+customresourcedefinition.apiextensions.k8s.io/agenttemplates.api.kagent.dev
+customresourcedefinition.apiextensions.k8s.io/csidriverconfigs.ate.dev
+customresourcedefinition.apiextensions.k8s.io/egresspolicies.api.kagent.dev
+customresourcedefinition.apiextensions.k8s.io/harnesses.api.kagent.dev
+customresourcedefinition.apiextensions.k8s.io/memorycells.xray.triageagent.dev
+customresourcedefinition.apiextensions.k8s.io/modelconfigs.api.kagent.dev
+customresourcedefinition.apiextensions.k8s.io/modelproviderconfigs.api.kagent.dev
+customresourcedefinition.apiextensions.k8s.io/remotemcpservers.api.kagent.dev
+customresourcedefinition.apiextensions.k8s.io/sandboxconfigs.ate.dev
+customresourcedefinition.apiextensions.k8s.io/sandboxtemplates.api.kagent.dev
+customresourcedefinition.apiextensions.k8s.io/workerpools.ate.dev

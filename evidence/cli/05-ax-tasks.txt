@@ -1,0 +1,100 @@
+$ ax --context kind-abox version
+ax version v0.4.0-rc.2 (API v1alpha1)
+
+$ ax --context kind-abox get tasks
+NAME             ATESPACE   STATE       ACTOR            AGE
+sample-6b77f8    default    Suspended   sample-6b77f8    6m
+alwayson         default    Running     alwayson         11m
+sample-sandbox   default    Running     sample-sandbox   25m
+
+$ ax --context kind-abox get workspaces
+NAME   ATESPACE   PHASE   GIT-REPOS   MCP-SERVERS
+
+$ ax --context kind-abox get gateways
+NAME       ATESPACE   EGRESS-RULES
+alwayson   default    4
+
+$ ax --context kind-abox get models
+NAME   ATESPACE   PROVIDER   MODEL
+
+$ ax --context kind-abox describe task sample-sandbox
+Name:         sample-sandbox
+Atespace:     default
+UID:          d627b820-e08c-482a-9c54-bf1b97fd8d27
+State:        Running
+Actor:        sample-sandbox
+Actor UID:    a0e23e55-3a7f-4800-9cad-90625d387949
+Template:     default/ax-c9f44f373cb6cc59
+Attempt:      1
+Session ID:   d627b820-e08c-482a-9c54-bf1b97fd8d27
+Image:        ghcr.io/google/ax/ax-runner@sha256:a01acd89df60235eae7675ab9fa7883c6f2e19488745d4c74aa3e6974aadab25
+Commands:     [sh -c echo hello from $ENVIRONMENT; uname -a; date > /workspace/started; sleep 3600]
+
+Conditions:
+  TYPE            STATUS  REASON         MESSAGE
+  WorkspaceReady  True    SetupComplete  Workspace requires no setup
+  Ready           True    TaskRunning    Task is running and its workspace is ready
+
+$ ax --context kind-abox describe task sample-6b77f8
+Name:         sample-6b77f8
+Atespace:     default
+UID:          a726476c-f291-4388-9f60-f4c1cc80f290
+State:        Suspended
+Actor:        sample-6b77f8
+Actor UID:    ee3d282a-4b07-4fa5-964b-d680ad9b5c13
+Template:     default/ax-20fefbd79b36d492
+Attempt:      1
+Session ID:   a726476c-f291-4388-9f60-f4c1cc80f290
+Image:        ghcr.io/google/ax/ax-runner@sha256:0937ebe5ad2d8db6bb25e88ded44d2d65de1b1bd8f0a9a97c6bb3787407d9947
+Commands:     [sh -c echo Hello from a sandbox on this computer; sleep infinity]
+
+Conditions:
+  TYPE            STATUS  REASON         MESSAGE
+  WorkspaceReady  True    SetupComplete  Workspace requires no setup
+  Ready           False   Suspended      Actor is suspended
+
+$ ax --context kind-abox describe task alwayson
+Name:         alwayson
+Atespace:     default
+UID:          e9077994-1f1f-4769-8d1b-a13eb7b5fc2c
+State:        Running
+Actor:        alwayson
+Actor UID:    8ab0e29d-b04f-4146-bf25-2731235597a1
+Template:     default/ax-f7fcdf36c5bb920b
+Attempt:      1
+Session ID:   e9077994-1f1f-4769-8d1b-a13eb7b5fc2c
+Gateway:      alwayson
+Image:        localhost:5001/alwayson@sha256:0961d43e1f09149da6c81eba586402c2eb7819c4dafb7df65a74cdbd3aead07a
+Resources:    cpu=500m memory=768Mi
+Commands:     [/entrypoint.sh --log-format=json --llm=anthropic --claude-model=sonnet --github-owner= --workspace=abox --mcp-listen=:8090 --mcp-server=xray=https://agentgateway-external.agentgateway-system.svc.cluster.local/mcp/t/alwayson-ate --mcp-server=k8s=cmd:kubernetes-mcp-server --config /etc/alwayson/k8s-mcp.toml --mcp-server=gh=cmd:github-mcp-server stdio --read-only --xray-map=trial-triage-services --reflection-prompt-seed=/etc/alwayson/prompts/reflection-system-prompt.md --chat-prompt-seed=/etc/alwayson/prompts/chat-system-prompt.md]
+
+Conditions:
+  TYPE            STATUS  REASON         MESSAGE
+  WorkspaceReady  True    SetupComplete  Workspace requires no setup
+  Ready           True    TaskRunning    Task is running and its workspace is ready
+
+$ ax --context kind-abox ssh sample-sandbox -- sh -c hostname; id; uname -a; ls /
+actor
+uid=0(root) gid=0(root) groups=0(root)
+Linux actor 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 aarch64 GNU/Linux
+ax
+bin
+boot
+dev
+etc
+home
+lib
+media
+mnt
+opt
+proc
+root
+run
+sbin
+srv
+sys
+tmp
+usr
+var
+workspace
+
