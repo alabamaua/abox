@@ -165,13 +165,23 @@ image built from its source and its keys first.
 x-ray is `http://xray.xray.svc.cluster.local/mcp/t/alwayson`. alwayson and kubernetes-mcp-server read the
 cluster with the built-in `view` role (no Secrets) plus Events, nodes, namespaces and metrics.
 
-**Keys.** `make seed` creates three Secrets in namespace `alwayson` from `GEMINI_API_KEY`, `MCP_XRAY_TOKEN` (an
-x-ray agent token for tenant `alwayson`) and `GITHUB_PERSONAL_ACCESS_TOKEN`. Each variable that is unset gets a
-placeholder.
+**Keys.** `make seed` creates four Secrets in namespace `alwayson` from `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`
+(the key kagent uses), `MCP_XRAY_TOKEN` (an x-ray agent token for tenant `alwayson`) and
+`GITHUB_PERSONAL_ACCESS_TOKEN`. Each variable that is unset gets a placeholder.
+
+**Model.** Gemini by default. `ALWAYSON_LLM=claude` runs decisions, reflection and chat on Claude instead:
+`--llm=claude-cli` calls the Claude Code CLI in the image with `ANTHROPIC_API_KEY`, and
+`ALWAYSON_CLAUDE_MODEL` (default `sonnet`; also `haiku`, `opus` or a full model id) picks the model. Voice needs
+Gemini, so it is off. The public alwayson repository has no claude-cli backend: with `ALWAYSON_LLM=claude` the
+source is the fork, `../alwayson` if that checkout exists, otherwise `github.com/alabamaua/alwayson`.
 
 ```bash
 make alwayson         # Deployment in namespace alwayson
 make alwayson-actor   # Agent Substrate actor alwayson/alwayson
+
+ANTHROPIC_API_KEY=sk-ant-... make seed
+make alwayson ALWAYSON_LLM=claude                              # on Claude (alwayson/standalone-claude)
+make alwayson-actor ALWAYSON_LLM=claude ALWAYSON_CLAUDE_MODEL=haiku
 kubectl -n alwayson port-forward svc/alwayson 8090    # UI of the Deployment
 kubectl ate logs actor alwayson -a alwayson           # logs of the actor
 ```
@@ -190,7 +200,9 @@ Both build the image (`ALWAYSON_SRC=../alwayson` builds from a local checkout) a
   token of ServiceAccount `alwayson/alwayson-actor` (read-only) and the cluster CA as literal env vars, stored
   in Substrate's database, and the entrypoint writes a kubeconfig from them.
 - **Keys.** The actor holds only the placeholder `replaced-by-egress`. The egress policy puts the Secrets into
-  `x-goog-api-key` (Gemini) and `Authorization: Bearer` (x-ray, `api.github.com`, `raw.githubusercontent.com`).
+  `x-goog-api-key` (Gemini), `x-api-key` (`api.anthropic.com`) and `Authorization: Bearer` (x-ray,
+  `api.github.com`, `raw.githubusercontent.com`). With `ALWAYSON_LLM=claude`, `deploy.sh` swaps the template's
+  Gemini args and key for the Claude ones; `NODE_EXTRA_CA_CERTS` makes the CLI trust the egress gateway's CA.
   `releases/substrate.yaml` grants atespace `alwayson` the Secrets of namespace `alwayson`.
 - **Redeploy.** Templates are immutable, so `deploy.sh` replaces the actor on each run. Its UI is reachable
   only through `atenet-router`, and only for SPIFFE IDs in `atenetRouter.ingressAllowedSPIFFEIDs`.

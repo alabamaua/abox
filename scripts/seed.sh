@@ -25,7 +25,9 @@
 #   ATE_VERSION     kubectl-ate release (default v1.0.1)
 #   GEMINI_API_KEY, MCP_XRAY_TOKEN, GITHUB_PERSONAL_ACCESS_TOKEN
 #                   alwayson's Gemini key, x-ray agent token (tenant alwayson)
-#                   and GitHub token; each unset one gets a placeholder
+#                   and GitHub token; each unset one gets a placeholder.
+#                   ANTHROPIC_API_KEY also goes to alwayson, for
+#                   ALWAYSON_LLM=claude
 set -euo pipefail
 umask 077
 
@@ -236,8 +238,9 @@ alwayson_secret() { # secret key
     log "WARNING: $2 is not set; $1 holds a placeholder"
   fi
 }
-alwayson_secret alwayson-gemini GEMINI_API_KEY
-alwayson_secret alwayson-xray   MCP_XRAY_TOKEN
-alwayson_secret alwayson-github GITHUB_PERSONAL_ACCESS_TOKEN
+alwayson_secret alwayson-gemini    GEMINI_API_KEY
+alwayson_secret alwayson-anthropic ANTHROPIC_API_KEY
+alwayson_secret alwayson-xray      MCP_XRAY_TOKEN
+alwayson_secret alwayson-github    GITHUB_PERSONAL_ACCESS_TOKEN
 
 log "done"

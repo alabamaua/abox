@@ -1,5 +1,6 @@
 # Secrets (make seed; placeholders until the variables are set):
 #   alwayson-gemini  key GEMINI_API_KEY                -> Gemini Developer API key
+#                    (alwayson-anthropic ANTHROPIC_API_KEY instead with ../standalone-claude)
 #   alwayson-xray    key MCP_XRAY_TOKEN                -> x-ray agent token for tenant "alwayson"
 #   alwayson-github  key GITHUB_PERSONAL_ACCESS_TOKEN  -> GitHub token for github-mcp-server
 apiVersion: apps/v1

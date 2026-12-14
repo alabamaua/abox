@@ -11,6 +11,7 @@ help:
 	@echo "  alwayson-image - Build the alwayson image and load it into kind"
 	@echo "  alwayson       - Run alwayson as a Deployment (alwayson/standalone)"
 	@echo "  alwayson-actor - Run alwayson as an Agent Substrate actor (alwayson/substrate)"
+	@echo "                   ALWAYSON_LLM=claude: Claude (ANTHROPIC_API_KEY) instead of Gemini"
 
 run:
 	@bash scripts/setup.sh
@@ -32,15 +33,35 @@ fix-egress:
 
 # alwayson: source from the public repository unless ALWAYSON_SRC names a
 # checkout (ALWAYSON_SRC=../alwayson) or a git ref (repo.git\#branch).
-CLUSTER      ?= abox
+# ALWAYSON_LLM picks the model: gemini (GEMINI_API_KEY) or claude
+# (ANTHROPIC_API_KEY, --llm=claude-cli). The public repository has no
+# claude-cli backend, so with claude the source defaults to the fork: the
+# checkout ../alwayson if there is one, otherwise its repository.
+CLUSTER               ?= abox
+ALWAYSON_LLM          ?= gemini
+ALWAYSON_CLAUDE_MODEL ?= sonnet
+ifeq ($(ALWAYSON_LLM),claude)
+ALWAYSON_SRC ?= $(if $(wildcard ../alwayson/internal/llm/claudecli.go),../alwayson,https://github.com/alabamaua/alwayson.git)
+else
 ALWAYSON_SRC ?= https://github.com/triageagent-dev/alwayson.git
+endif
+export ALWAYSON_LLM ALWAYSON_CLAUDE_MODEL
 
-alwayson-image:
+alwayson-check:
+	@case "$(ALWAYSON_LLM)" in gemini|claude) ;; \
+	  *) echo "ALWAYSON_LLM must be gemini or claude, not '$(ALWAYSON_LLM)'" >&2; exit 1 ;; esac
+	@echo "$(ALWAYSON_CLAUDE_MODEL)" | grep -Eq '^[A-Za-z0-9._@-]+$$' \
+	  || { echo "ALWAYSON_CLAUDE_MODEL has characters a model name does not use" >&2; exit 1; }
+	@if [ "$(ALWAYSON_LLM)" = claude ] && [ -d "$(ALWAYSON_SRC)" ] && [ ! -f "$(ALWAYSON_SRC)/internal/llm/claudecli.go" ]; then \
+	  echo "$(ALWAYSON_SRC) has no --llm=claude-cli backend (internal/llm/claudecli.go)" >&2; exit 1; fi
+
+alwayson-image: alwayson-check
 	@docker build --build-context alwayson=$(ALWAYSON_SRC) -t alwayson-incluster:dev alwayson/image
 	@kind load docker-image alwayson-incluster:dev --name $(CLUSTER)
 
 alwayson: alwayson-image
-	@kubectl apply -k alwayson/standalone
+	@kubectl kustomize $(if $(filter claude,$(ALWAYSON_LLM)),alwayson/standalone-claude,alwayson/standalone) \
+	  | sed 's/--claude-model=sonnet$$/--claude-model=$(ALWAYSON_CLAUDE_MODEL)/' | kubectl apply -f -
 	@kubectl -n alwayson rollout restart deploy/alwayson
 	@kubectl -n alwayson rollout status deploy/alwayson --timeout=3m
 
@@ -67,4 +88,4 @@ push:
 	@git push origin main $(NEW_TAG)
 	@echo "Tagged and pushed $(NEW_TAG)"
 
-.PHONY: alwayson-image alwayson alwayson-actor
+.PHONY: alwayson-check alwayson-image alwayson alwayson-actor

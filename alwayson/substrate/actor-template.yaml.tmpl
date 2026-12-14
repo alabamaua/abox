@@ -1,5 +1,8 @@
 # ActorTemplate (protojson) for alwayson. deploy.sh fills ${IMAGE},
 # ${KUBE_TOKEN} and ${KUBE_CA_DATA}; never commit the rendered file.
+# With ALWAYSON_LLM=claude deploy.sh swaps the three Gemini lines (--gemini,
+# --gemini-auth=apikey, GEMINI_API_KEY) for --llm=claude-cli, --claude-model
+# and ANTHROPIC_API_KEY, and raises the memory limit.
 # Nothing in Substrate 1.0.1 suspends an idle actor, so once resumed the
 # informer keeps running. A suspend (kubectl ate suspend, worker eviction)
 # stops it; the next resume starts the process fresh and it re-lists Events.
@@ -37,8 +40,11 @@ containers:
     value: ${KUBE_TOKEN}
   - name: KUBE_CA_DATA
     value: ${KUBE_CA_DATA}
-  # The egress gateway re-signs HTTPS (Gemini) with its own CA.
+  # The egress gateway re-signs HTTPS (Gemini, Anthropic) with its own CA.
+  # SSL_CERT_FILE for the Go binaries, NODE_EXTRA_CA_CERTS for the Claude CLI.
   - name: SSL_CERT_FILE
+    value: /run/ate/egress-trust-bundle/trust-bundle.pem
+  - name: NODE_EXTRA_CA_CERTS
     value: /run/ate/egress-trust-bundle/trust-bundle.pem
   securityContext:
     capabilities:

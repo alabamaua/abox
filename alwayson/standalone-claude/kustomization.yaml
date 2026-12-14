@@ -1,0 +1,37 @@
+# alwayson on Claude instead of Gemini (make alwayson ALWAYSON_LLM=claude):
+# --llm=claude-cli runs the Claude Code CLI in the image for decisions,
+# reflection and chat, with ANTHROPIC_API_KEY from Secret alwayson-anthropic
+# (make seed). Voice needs Gemini and is off. Needs an image built from a
+# source with the claude-cli backend (the Makefile picks the fork).
+# --claude-model=sonnet is replaced by ALWAYSON_CLAUDE_MODEL in the Makefile.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../standalone
+patches:
+  - target:
+      kind: Deployment
+      name: alwayson
+    patch: |-
+      - op: test
+        path: /spec/template/spec/containers/0/args/1
+        value: --gemini
+      - op: replace
+        path: /spec/template/spec/containers/0/args/1
+        value: --llm=claude-cli
+      - op: test
+        path: /spec/template/spec/containers/0/args/2
+        value: --gemini-auth=apikey
+      - op: replace
+        path: /spec/template/spec/containers/0/args/2
+        value: --claude-model=sonnet
+      - op: test
+        path: /spec/template/spec/containers/0/envFrom/0/secretRef/name
+        value: alwayson-gemini
+      - op: replace
+        path: /spec/template/spec/containers/0/envFrom/0/secretRef/name
+        value: alwayson-anthropic
+      # One claude process per model turn on top of alwayson.
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 1280Mi
