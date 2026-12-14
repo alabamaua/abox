@@ -26,6 +26,8 @@ containers:
   - --mcp-server=k8s=cmd:kubernetes-mcp-server --config /etc/alwayson/k8s-mcp.toml
   - --mcp-server=gh=cmd:github-mcp-server stdio --read-only
   - --xray-map=trial-triage-services
+  - --reflection-prompt-seed=/etc/alwayson/prompts/reflection-system-prompt.md
+  - --chat-prompt-seed=/etc/alwayson/prompts/chat-system-prompt.md
   env:
   # Placeholders: the egress policy replaces the headers they end up in
   # (x-goog-api-key, Authorization) with the values of the Secrets.

@@ -42,6 +42,8 @@ spec:
             - --mcp-server=k8s=cmd:kubernetes-mcp-server --config /etc/alwayson/k8s-mcp.toml
             - --mcp-server=gh=cmd:github-mcp-server stdio --read-only
             - --xray-map=trial-triage-services
+            - --reflection-prompt-seed=/etc/alwayson/prompts/reflection-system-prompt.md
+            - --chat-prompt-seed=/etc/alwayson/prompts/chat-system-prompt.md
           envFrom:
             - secretRef:
                 name: alwayson-gemini

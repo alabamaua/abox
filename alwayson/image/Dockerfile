@@ -30,6 +30,9 @@ COPY --from=build /alwayson /usr/local/bin/alwayson
 COPY --from=github /server/github-mcp-server /usr/local/bin/github-mcp-server
 COPY --from=kubernetes /app/kubernetes-mcp-server /usr/local/bin/kubernetes-mcp-server
 COPY --from=claude /claude /usr/local/bin/claude
+# Seed prompts: --reflection-prompt-seed / --chat-prompt-seed write them into
+# x-ray (type=prompt, memory_key=prompt:<name>) only if they are missing.
+COPY --from=alwayson docs/reflection-system-prompt.md docs/chat-system-prompt.md /etc/alwayson/prompts/
 COPY k8s-mcp.toml /etc/alwayson/k8s-mcp.toml
 COPY entrypoint.sh /entrypoint.sh
 USER 65532:65532
