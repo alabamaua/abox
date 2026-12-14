@@ -1,0 +1,94 @@
+# captured 2026-12-14T21:42:20Z
+# Step 1: abox deployed on local KinD
+
+$ kubectl config current-context
+kind-abox
+
+$ kubectl get nodes -o wide
+NAME                 STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION            CONTAINER-RUNTIME
+abox-control-plane   Ready    control-plane   89m   v1.37.0   172.19.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+abox-worker          Ready    <none>          89m   v1.37.0   172.19.0.4    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+abox-worker2         Ready    <none>          89m   v1.37.0   172.19.0.3    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+
+$ git -C /Users/dev/own_expertise/abox log --oneline -1
+3255b13 alwayson: add prompt seeding for reflection and chat system prompts
+
+$ git -C /Users/dev/own_expertise/abox branch --show-current
+kagent-1.0-lab
+
+$ kubectl get helmreleases -A
+NAMESPACE                          NAME                AGE   READY   STATUS
+agentgateway-system                agentgateway        87m   True    Helm install succeeded for release agentgateway-system/agentgateway.v1 with chart agentgateway@1.8.1+3ad5431a1b83
+agentgateway-system                agentgateway-crds   88m   True    Helm install succeeded for release agentgateway-system/agentgateway-crds.v1 with chart agentgateway-crds@1.8.1+34274cfca7f1
+ate-system                         substrate           87m   True    Helm install succeeded for release ate-system/substrate.v1 with chart substrate@1.0.1+336c12f7f265
+ate-system                         substrate-atelet    87m   True    Helm install succeeded for release ate-system/substrate-atelet.v1 with chart substrate-atelet@1.0.1+233e1ed8f74a
+ate-system                         substrate-crds      88m   True    Helm install succeeded for release ate-system/substrate-crds.v1 with chart substrate-crds@1.0.1+3ed670bacd56
+ego                                ego                 87m   False   HelmChart 'flux-system/ego-ego' is not ready: chart pull error: failed to download chart for remote reference: failed to get 'oci://ghcr.io/triageagent-dev/charts/ego:0.8.3': failed to perform "FetchReference" on source: ghcr.io/triageagent-dev/charts/ego:0.8.3: not found
+kagent                             kagent              87m   True    Helm install succeeded for release kagent/kagent.v1 with chart kagent@1.0.1+1c491dde742b
+kagent                             kagent-crds         88m   True    Helm install succeeded for release kagent/kagent-crds.v1 with chart kagent-crds@1.0.1+6fda1c3d10eb
+podcertificate-controller-system   substrate-podcert   87m   True    Helm install succeeded for release podcertificate-controller-system/substrate-podcert.v1 with chart substrate-podcert@1.0.1+366b0431ed99
+xray                               xray                87m   True    Helm install succeeded for release xray/xray.v1 with chart xray@2.12.0
+
+$ kubectl get pods -n kagent
+NAME                                 READY   STATUS    RESTARTS   AGE
+kagent-controller-5887b7c798-mq2vj   1/1     Running   0          85m
+kagent-default-7965d96fb5-7xhc6      1/1     Running   0          85m
+kagent-postgresql-0                  1/1     Running   0          87m
+kagent-tools-5b7c6fbcc5-dfzf7        1/1     Running   0          85m
+kagent-ui-76d77fc794-55ms7           1/1     Running   0          85m
+
+$ kubectl get pods -n ate-system
+NAME                                       READY   STATUS      RESTARTS   AGE
+ate-api-server-6f4f64fb98-ngcbd            2/2     Running     0          86m
+ate-api-server-6f4f64fb98-pzpx5            2/2     Running     0          86m
+ate-controller-88d8cf4b9-vnxbb             1/1     Running     0          86m
+ate-idp-server-9fc74464c-tjv6p             1/1     Running     0          86m
+ate-idp-server-9fc74464c-z6fdx             1/1     Running     0          86m
+atelet-44zv6                               2/2     Running     0          87m
+atelet-pqzzl                               2/2     Running     0          87m
+atenet-egress-7f9686cdd6-hs8sq             1/1     Running     0          86m
+atenet-router-556c5ff957-4f4z7             1/1     Running     0          86m
+k8s-credential-provider-866b5f6bb6-vlkc9   1/1     Running     0          86m
+rustfs-545745bdf6-hbltg                    1/1     Running     0          86m
+rustfs-bucket-init-vphrx                   0/1     Completed   0          86m
+
+$ kubectl get pods -n xray
+NAME                    READY   STATUS    RESTARTS   AGE
+xray-6969888797-sbr42   2/2     Running   0          87m
+
+$ kubectl get pods -n ego
+No resources found in ego namespace.
+
+$ kubectl get pods -n alwayson
+NAME                               READY   STATUS    RESTARTS   AGE
+alwayson-5d767c6d6b-h5g6f          1/1     Running   0          22m
+alwayson-actors-76c7bcf698-t7jkq   1/1     Running   0          42m
+
+$ kubectl get pods -n agentgateway-system
+NAME                                     READY   STATUS    RESTARTS   AGE
+agentgateway-749b485c89-bm9vt            1/1     Running   0          87m
+agentgateway-external-5c96654575-jjnhh   1/1     Running   0          87m
+
+$ kubectl get workerpools,harnesses -n kagent
+NAME                                DESIRED   REPLICAS   READY   SANDBOXCONFIG    RESOLVED   AGE
+workerpool.ate.dev/kagent-default   1         1          1       gvisor-default   True       85m
+
+NAME                                    AGE
+harness.api.kagent.dev/claude-default   85m
+harness.api.kagent.dev/codex-default    85m
+harness.api.kagent.dev/kagent-default   85m
+
+$ x-ray container args
+[
+  "graph",
+  "serve-snapshots",
+  "-addr=:80",
+  "-store=cells",
+  "-require-token",
+  "-embedding-endpoint=http://localhost:8090",
+  "-embedding-model=nomic",
+  "-embedding-dims=256",
+  "-embedding-max-input-chars=8192",
+  "-route-fanout=3",
+  "-log-level=info"
+]

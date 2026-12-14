@@ -1,0 +1,146 @@
+# captured 2026-12-14T21:42:21Z
+# Step 2: x-ray multi-tenant auth (admin endpoint /mcp/admin)
+
+$ admin token comes from the x-ray log (value redacted)
+X-Ray: no working admin agent, so agent "admin" was given a new token.
+It is shown this once and is not stored anywhere (only its hash is):
+
+    xat_…REDACTED
+
+
+>>> MCP /mcp/admin tools/list
+agent_create
+agent_delete
+agent_grant
+agent_list
+agent_revoke_grant
+agent_rotate
+agent_set_ttl
+tenant_create
+tenant_delete
+tenant_list
+tenant_set_flush_dir
+
+# call 1 (tenant_create) and call 2 (agent_create) were run at 2026-12-14T21:25Z:
+>>> tenant_create {"tenant":"homework","name":"Homework memory"}  -> {"created":{"key":"homework",...},"endpoint":"/mcp/t/homework"}
+>>> agent_create  {"agent":"student","tenants":"homework","ttl":"30d"} -> {"agent":"student","expires":"2027-01-13T21:25:54Z","token":"xat_…REDACTED"}
+
+# Live proof: a fresh demo tenant + agent through the same two calls
+
+>>> MCP /mcp/admin  tools/call tenant_create  {"tenant":"evidence","name":"Evidence demo"}
+{
+  "created": {
+    "key": "evidence",
+    "name": "Evidence demo",
+    "created_at": "2026-12-14T21:42:21.945989012Z"
+  },
+  "endpoint": "/mcp/t/evidence"
+}
+
+>>> MCP /mcp/admin  tools/call agent_create  {"agent":"evidence-agent","tenants":"evidence","ttl":"24h"}
+{
+  "agent": "evidence-agent",
+  "expires": "2026-12-15T21:42:22Z",
+  "note": "shown once; X-Ray keeps only its hash",
+  "token": "xat_…REDACTED"
+}
+
+>>> MCP /mcp/admin  tools/call tenant_list  {}
+{
+  "count": 3,
+  "tenants": [
+    {
+      "key": "alwayson",
+      "name": "alwayson",
+      "created_at": "2026-12-14T20:26:16.778486842Z"
+    },
+    {
+      "key": "evidence",
+      "name": "Evidence demo",
+      "created_at": "2026-12-14T21:42:21.945989012Z"
+    },
+    {
+      "key": "homework",
+      "name": "Homework memory",
+      "created_at": "2026-12-14T21:25:11.638788382Z"
+    }
+  ]
+}
+
+>>> MCP /mcp/admin  tools/call agent_list  {}
+{
+  "agents": [
+    {
+      "admin": true,
+      "created_at": "2026-12-14T20:14:58.332401458Z",
+      "expired": false,
+      "expires_at": "2027-03-14T20:14:58Z",
+      "name": "admin",
+      "tenants": [
+        "*"
+      ]
+    },
+    {
+      "admin": false,
+      "created_at": "2026-12-14T20:26:29.378167458Z",
+      "expired": false,
+      "expires_at": "2027-03-14T20:26:29Z",
+      "name": "alwayson",
+      "tenants": [
+        "alwayson"
+      ]
+    },
+    {
+      "admin": false,
+      "created_at": "2026-12-14T21:42:22.200661762Z",
+      "expired": false,
+      "expires_at": "2026-12-15T21:42:22Z",
+      "name": "evidence-agent",
+      "tenants": [
+        "evidence"
+      ]
+    },
+    {
+      "admin": false,
+      "created_at": "2026-12-14T21:25:54.808445013Z",
+      "expired": false,
+      "expires_at": "2027-01-13T21:25:54Z",
+      "name": "student",
+      "tenants": [
+        "homework"
+      ]
+    }
+  ],
+  "count": 4
+}
+
+# Isolation: HTTP status of MCP initialize per token and tenant
+TOKEN            ENDPOINT             STATUS
+student          /mcp/t/homework      200
+student          /mcp/t/evidence      401
+student          /mcp/t/alwayson      401
+evidence         /mcp/t/homework      401
+evidence         /mcp/t/evidence      200
+evidence         /mcp/t/alwayson      401
+student          /mcp/admin           401
+
+# Cleanup of the demo tenant/agent
+
+>>> MCP /mcp/admin  tools/call agent_delete  {"agent":"evidence-agent"}
+{
+  "deleted": "evidence-agent"
+}
+
+>>> MCP /mcp/admin  tools/call tenant_delete  {"tenant":"evidence"}
+confirm must repeat the tenant key "evidence"
+
+evidence token after delete on /mcp/t/evidence: 401
+
+>>> MCP /mcp/admin  tools/call tenant_delete  {"tenant":"evidence","confirm":"evidence"}
+{
+  "deleted": "evidence"
+}
+
+>>> MCP /mcp/admin  tools/call tenant_list  {}
+alwayson
+homework

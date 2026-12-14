@@ -1,0 +1,285 @@
+# captured 2026-12-14T21:42:23Z
+# Step 4: memory management as agent 'student' on /mcp/t/homework (map mem.homework)
+
+>>> MCP /mcp/t/homework  tools/call recall  {"limit":10}
+{
+  "count": 1,
+  "map": "mem.homework",
+  "note": "newest first unless a query ranked them; forget qn=\u003cqn\u003e removes one. These are conversation notes — what people said — not the record. Facts about a named person, service or thing live in the map that holds them: search that map and add these notes on top, saying which is which.",
+  "notes": [
+    {
+      "at": "2026-12-14T21:26:05.325Z",
+      "attrs": {
+        "description": "How the abox homework cluster is deployed",
+        "file_hash": "66190ec1533d47f224cdbf2b53971dd7b04b43d9ce326929d10cdaf41e10047b",
+        "name": "cluster-setup",
+        "project": "abox",
+        "type": "project"
+      },
+      "qn": "mem.homework//memory/abox/cluster-setup.md::cluster-setup",
+      "text": "abox runs on local KinD (kind-abox), branch kagent-1.0-lab: kagent 1.0.1, Agent Substrate, x-ray 2.12.0 in token mode. The gateway LoadBalancer is pending without cloud-provider-kind, so x-ray is reached by port-forward with Host: xray.localtest.me.",
+      "title": "abox cluster setup"
+    }
+  ]
+}
+
+## remember: permanent memory
+
+>>> MCP /mcp/t/homework  tools/call remember  {"project":"evidence-run","name":"llm-choice","type":"feedback","title":"LLM choice","description":"Which model alwayson uses","text":"Run alwayson with ALWAYSON_LLM=claude (Claude sonnet via the Claude Code CLI)."}
+{
+  "at": "2026-12-14T21:42:24Z",
+  "expires": "never",
+  "map": "mem.homework",
+  "note": "read it back with recall (map mem.homework); forget qn=\u003cqn\u003e removes it early",
+  "notes": 2,
+  "qn": "mem.homework//memory/evidence-run/llm-choice.md::llm-choice"
+}
+
+>>> MCP /mcp/t/homework  tools/call remember  {"project":"evidence-run","name":"gateway-access","type":"reference","title":"Gateway access","description":"How to reach x-ray locally","text":"x-ray is reached through kubectl port-forward of svc/agentgateway-external with Host: xray.localtest.me."}
+{
+  "at": "2026-12-14T21:42:24Z",
+  "expires": "never",
+  "map": "mem.homework",
+  "note": "read it back with recall (map mem.homework); forget qn=\u003cqn\u003e removes it early",
+  "notes": 3,
+  "qn": "mem.homework//memory/evidence-run/gateway-access.md::gateway-access"
+}
+
+## remember: temporary note (ttl 24h)
+>>> MCP /mcp/t/homework  tools/call remember  {"title":"ego chart missing",...,"attrs":"about=ego,kind=incident","ttl":"24h"}
+{
+  "at": "2026-12-14T21:42:25Z",
+  "expires": "2026-12-15T21:42:25Z",
+  "map": "mem.homework",
+  "note": "read it back with recall (map mem.homework); forget qn=\u003cqn\u003e removes it early",
+  "notes": 4,
+  "qn": "mem.homework//memory/20261214T214225.297Z-ego-chart-missing.md::20261214T214225.297Z-ego-chart-missing"
+}
+
+## analyze: recall by meaning
+
+>>> MCP /mcp/t/homework  tools/call recall  {"query":"which model does the agent use?","limit":3}
+{
+  "count": 3,
+  "map": "mem.homework",
+  "note": "newest first unless a query ranked them; forget qn=\u003cqn\u003e removes one. These are conversation notes — what people said — not the record. Facts about a named person, service or thing live in the map that holds them: search that map and add these notes on top, saying which is which.",
+  "notes": [
+    {
+      "at": "2026-12-14T21:42:24.673Z",
+      "attrs": {
+        "description": "How to reach x-ray locally",
+        "file_hash": "7acae169e73da8a763161962b58539f6dfc0276ed6e893abba4851353263cb9a",
+        "name": "gateway-access",
+        "project": "evidence-run",
+        "type": "reference"
+      },
+      "qn": "mem.homework//memory/evidence-run/gateway-access.md::gateway-access",
+      "text": "x-ray is reached through kubectl port-forward of svc/agentgateway-external with Host: xray.localtest.me.",
+      "title": "Gateway access"
+    },
+    {
+      "at": "2026-12-14T21:42:25.297Z",
+      "attrs": {
+        "about": "ego",
+        "kind": "incident"
+      },
+      "expires": "2026-12-15T21:42:25.297Z",
+      "qn": "mem.homework//memory/20261214T214225.297Z-ego-chart-missing.md::20261214T214225.297Z-ego-chart-missing",
+      "text": "Flux cannot pull ghcr.io/triageagent-dev/charts/ego:0.8.3 (not found).",
+      "title": "ego chart missing"
+    },
+    {
+      "at": "2026-12-14T21:26:05.325Z",
+      "attrs": {
+        "description": "How the abox homework cluster is deployed",
+        "file_hash": "66190ec1533d47f224cdbf2b53971dd7b04b43d9ce326929d10cdaf41e10047b",
+        "name": "cluster-setup",
+        "project": "abox",
+        "type": "project"
+      },
+      "qn": "mem.homework//memory/abox/cluster-setup.md::cluster-setup",
+      "text": "abox runs on local KinD (kind-abox), branch kagent-1.0-lab: kagent 1.0.1, Agent Substrate, x-ray 2.12.0 in token mode. The gateway LoadBalancer is pending without cloud-provider-kind, so x-ray is reached by port-forward with Host: xray.localtest.me.",
+      "title": "abox cluster setup"
+    }
+  ],
+  "query": "which model does the agent use?"
+}
+
+>>> MCP /mcp/t/homework  tools/call recall  {"query":"what is broken in the cluster","limit":3}
+{
+  "count": 3,
+  "map": "mem.homework",
+  "note": "newest first unless a query ranked them; forget qn=\u003cqn\u003e removes one. These are conversation notes — what people said — not the record. Facts about a named person, service or thing live in the map that holds them: search that map and add these notes on top, saying which is which.",
+  "notes": [
+    {
+      "at": "2026-12-14T21:42:25.297Z",
+      "attrs": {
+        "about": "ego",
+        "kind": "incident"
+      },
+      "expires": "2026-12-15T21:42:25.297Z",
+      "qn": "mem.homework//memory/20261214T214225.297Z-ego-chart-missing.md::20261214T214225.297Z-ego-chart-missing",
+      "text": "Flux cannot pull ghcr.io/triageagent-dev/charts/ego:0.8.3 (not found).",
+      "title": "ego chart missing"
+    },
+    {
+      "at": "2026-12-14T21:42:24.673Z",
+      "attrs": {
+        "description": "How to reach x-ray locally",
+        "file_hash": "7acae169e73da8a763161962b58539f6dfc0276ed6e893abba4851353263cb9a",
+        "name": "gateway-access",
+        "project": "evidence-run",
+        "type": "reference"
+      },
+      "qn": "mem.homework//memory/evidence-run/gateway-access.md::gateway-access",
+      "text": "x-ray is reached through kubectl port-forward of svc/agentgateway-external with Host: xray.localtest.me.",
+      "title": "Gateway access"
+    },
+    {
+      "at": "2026-12-14T21:26:05.325Z",
+      "attrs": {
+        "description": "How the abox homework cluster is deployed",
+        "file_hash": "66190ec1533d47f224cdbf2b53971dd7b04b43d9ce326929d10cdaf41e10047b",
+        "name": "cluster-setup",
+        "project": "abox",
+        "type": "project"
+      },
+      "qn": "mem.homework//memory/abox/cluster-setup.md::cluster-setup",
+      "text": "abox runs on local KinD (kind-abox), branch kagent-1.0-lab: kagent 1.0.1, Agent Substrate, x-ray 2.12.0 in token mode. The gateway LoadBalancer is pending without cloud-provider-kind, so x-ray is reached by port-forward with Host: xray.localtest.me.",
+      "title": "abox cluster setup"
+    }
+  ],
+  "query": "what is broken in the cluster"
+}
+
+>>> MCP /mcp/t/homework  tools/call recall  {"query":"how do I connect to memory server","limit":3}
+{
+  "count": 3,
+  "map": "mem.homework",
+  "note": "newest first unless a query ranked them; forget qn=\u003cqn\u003e removes one. These are conversation notes — what people said — not the record. Facts about a named person, service or thing live in the map that holds them: search that map and add these notes on top, saying which is which.",
+  "notes": [
+    {
+      "at": "2026-12-14T21:42:24.673Z",
+      "attrs": {
+        "description": "How to reach x-ray locally",
+        "file_hash": "7acae169e73da8a763161962b58539f6dfc0276ed6e893abba4851353263cb9a",
+        "name": "gateway-access",
+        "project": "evidence-run",
+        "type": "reference"
+      },
+      "qn": "mem.homework//memory/evidence-run/gateway-access.md::gateway-access",
+      "text": "x-ray is reached through kubectl port-forward of svc/agentgateway-external with Host: xray.localtest.me.",
+      "title": "Gateway access"
+    },
+    {
+      "at": "2026-12-14T21:42:24.070Z",
+      "attrs": {
+        "description": "Which model alwayson uses",
+        "file_hash": "9317bd14a6e6070f8cf34ba52a29d69f9d926a7882bbb1c2eb6f8c20fb3a3a96",
+        "name": "llm-choice",
+        "project": "evidence-run",
+        "type": "feedback"
+      },
+      "qn": "mem.homework//memory/evidence-run/llm-choice.md::llm-choice",
+      "text": "Run alwayson with ALWAYSON_LLM=claude (Claude sonnet via the Claude Code CLI).",
+      "title": "LLM choice"
+    },
+    {
+      "at": "2026-12-14T21:42:25.297Z",
+      "attrs": {
+        "about": "ego",
+        "kind": "incident"
+      },
+      "expires": "2026-12-15T21:42:25.297Z",
+      "qn": "mem.homework//memory/20261214T214225.297Z-ego-chart-missing.md::20261214T214225.297Z-ego-chart-missing",
+      "text": "Flux cannot pull ghcr.io/triageagent-dev/charts/ego:0.8.3 (not found).",
+      "title": "ego chart missing"
+    }
+  ],
+  "query": "how do I connect to memory server"
+}
+
+## update: same project+name replaces
+
+>>> MCP /mcp/t/homework  tools/call remember  {"project":"evidence-run","name":"llm-choice","type":"feedback","title":"LLM choice","description":"Which model alwayson uses","text":"Run alwayson with ALWAYSON_LLM=claude and ALWAYSON_CLAUDE_MODEL=opus (changed from sonnet)."}
+{
+  "at": "2026-12-14T21:42:26Z",
+  "expires": "never",
+  "map": "mem.homework",
+  "note": "read it back with recall (map mem.homework); forget qn=\u003cqn\u003e removes it early",
+  "notes": 4,
+  "qn": "mem.homework//memory/evidence-run/llm-choice.md::llm-choice"
+}
+
+>>> MCP /mcp/t/homework  tools/call recall  {"query":"claude model","limit":1}
+{
+  "count": 1,
+  "map": "mem.homework",
+  "note": "newest first unless a query ranked them; forget qn=\u003cqn\u003e removes one. These are conversation notes — what people said — not the record. Facts about a named person, service or thing live in the map that holds them: search that map and add these notes on top, saying which is which.",
+  "notes": [
+    {
+      "at": "2026-12-14T21:42:26.433Z",
+      "attrs": {
+        "description": "Which model alwayson uses",
+        "file_hash": "c70a0634273664b3a4fc6301b462b869ce7314f6fc3146be08d19e479000ef5e",
+        "name": "llm-choice",
+        "project": "evidence-run",
+        "type": "feedback"
+      },
+      "qn": "mem.homework//memory/evidence-run/llm-choice.md::llm-choice",
+      "text": "Run alwayson with ALWAYSON_LLM=claude and ALWAYSON_CLAUDE_MODEL=opus (changed from sonnet).",
+      "title": "LLM choice"
+    }
+  ],
+  "query": "claude model"
+}
+
+## forget
+
+>>> MCP /mcp/t/homework  tools/call forget  {"qn":"mem.homework//memory/20261214T214225.297Z-ego-chart-missing.md::20261214T214225.297Z-ego-chart-missing"}
+{
+  "map": "mem.homework",
+  "notes": 3,
+  "qn": "mem.homework//memory/20261214T214225.297Z-ego-chart-missing.md::20261214T214225.297Z-ego-chart-missing"
+}
+
+>>> MCP /mcp/t/homework  tools/call forget  {"project":"evidence-run","name":"llm-choice"}
+{
+  "map": "mem.homework",
+  "notes": 2,
+  "qn": "mem.homework//memory/evidence-run/llm-choice.md::llm-choice"
+}
+
+>>> MCP /mcp/t/homework  tools/call forget  {"project":"evidence-run","name":"gateway-access"}
+{
+  "map": "mem.homework",
+  "notes": 1,
+  "qn": "mem.homework//memory/evidence-run/gateway-access.md::gateway-access"
+}
+
+## after forget
+
+>>> MCP /mcp/t/homework  tools/call recall  {"limit":10}
+{
+  "count": 1,
+  "map": "mem.homework",
+  "note": "newest first unless a query ranked them; forget qn=\u003cqn\u003e removes one. These are conversation notes — what people said — not the record. Facts about a named person, service or thing live in the map that holds them: search that map and add these notes on top, saying which is which.",
+  "notes": [
+    {
+      "at": "2026-12-14T21:26:05.325Z",
+      "attrs": {
+        "description": "How the abox homework cluster is deployed",
+        "file_hash": "66190ec1533d47f224cdbf2b53971dd7b04b43d9ce326929d10cdaf41e10047b",
+        "name": "cluster-setup",
+        "project": "abox",
+        "type": "project"
+      },
+      "qn": "mem.homework//memory/abox/cluster-setup.md::cluster-setup",
+      "text": "abox runs on local KinD (kind-abox), branch kagent-1.0-lab: kagent 1.0.1, Agent Substrate, x-ray 2.12.0 in token mode. The gateway LoadBalancer is pending without cloud-provider-kind, so x-ray is reached by port-forward with Host: xray.localtest.me.",
+      "title": "abox cluster setup"
+    }
+  ]
+}
+
+## isolation: student cannot call another tenant's memory
+student -> /mcp/t/alwayson initialize: HTTP 401
