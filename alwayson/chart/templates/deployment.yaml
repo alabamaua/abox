@@ -30,17 +30,20 @@ spec:
           imagePullPolicy: IfNotPresent
           args:
             - --log-format=json
-            - --gemini
-            - --gemini-auth=apikey
+            - --llm=anthropic
+            - --claude-model={{ .Values.claudeModel }}
+            - --github-owner={{ .Values.githubOwner }}
             - --workspace={{ .Values.workspace }}
             - --mcp-listen=:8090
             - --mcp-server=xray={{ .Values.pod.xrayURL }}
             - --mcp-server=k8s=cmd:kubernetes-mcp-server --config /etc/alwayson/k8s-mcp.toml
             - --mcp-server=gh=cmd:github-mcp-server stdio --read-only
             - --xray-map={{ .Values.xrayMap }}
+            - --reflection-prompt-seed=/etc/alwayson/prompts/reflection-system-prompt.md
+            - --chat-prompt-seed=/etc/alwayson/prompts/chat-system-prompt.md
           envFrom:
             - secretRef:
-                name: alwayson-gemini
+                name: alwayson-anthropic
             - secretRef:
                 name: alwayson-xray
             - secretRef:

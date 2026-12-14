@@ -477,6 +477,13 @@ spec:
       region: us-east-1
       pathStyle: true
       credentialsSecret: kagent-rustfs-credentials
+    atelet:
+      # Actor images are pulled by atelet itself, not containerd. An image on
+      # localhost:<port> (scripts/releases-local.sh pushes localhost:5001) is
+      # fetched from the kind registry instead, over plain HTTP: upstream's
+      # own kind install sets the same.
+      extraArgs:
+        - --localhost-registry-replacement=kind-registry:5000
 ---
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository

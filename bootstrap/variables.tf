@@ -7,7 +7,17 @@ variable "cluster_name" {
 variable "oci_registry" {
   description = "OCI registry base URL"
   type        = string
-  default     = "oci://ghcr.io/den-vasyliev/abox"
+  # THIS BRANCH (feat/ax-studio-lab) runs its own checkout: scripts/releases-local.sh
+  # pushes releases/ to the kind registry, which the cluster reaches as
+  # kind-registry:5000 (plain HTTP, see releases_insecure). Upstream publishes
+  # to oci://ghcr.io/den-vasyliev/abox.
+  default = "oci://kind-registry:5000/abox"
+}
+
+variable "releases_insecure" {
+  description = "Reach the releases registry over plain HTTP (the local kind registry)"
+  type        = bool
+  default     = true
 }
 
 variable "releases_artifact" {
@@ -22,7 +32,10 @@ variable "releases_artifact" {
   # THIS BRANCH (feat/ax-studio) follows its own stream so that a plain
   # `make run` installs its bundle. When it is merged, set this back to the
   # target's stream ("releases-kagent-1.0" for kagent-1.0).
-  default = "releases-ax-studio"
+  # THIS BRANCH (feat/ax-studio-lab): releases-local, pushed from this checkout
+  # by scripts/releases-local.sh (make releases-local). Upstream feat/ax-studio
+  # follows "releases-ax-studio" on ghcr.
+  default = "releases-local"
 }
 
 variable "releases_version" {

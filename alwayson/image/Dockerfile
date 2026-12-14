@@ -25,10 +25,21 @@ FROM quay.io/containers/kubernetes_mcp_server:v0.1.3 AS kubernetes
 
 # busybox: the entrypoint is a shell script (kubeconfig for the actor).
 FROM busybox:1.37-musl
+# busybox has no CA bundle: without it the Deployment cannot verify
+# api.anthropic.com or api.github.com (the AX Task gets the egress gateway's
+# bundle through SSL_CERT_FILE instead).
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 COPY --from=build /alwayson /usr/local/bin/alwayson
 COPY --from=ax /ax /usr/local/bin/ax
 COPY --from=github /server/github-mcp-server /usr/local/bin/github-mcp-server
 COPY --from=kubernetes /app/kubernetes-mcp-server /usr/local/bin/kubernetes-mcp-server
+# Made first, with mode 0755: a COPY --chmod would create /etc/alwayson with
+# the file's mode, and uid 65532 could not enter it (kubernetes-mcp-server
+# stats conf.d next to its config).
+RUN mkdir -p /etc/alwayson/prompts /etc/alwayson/conf.d
+# Seed prompts: --reflection-prompt-seed / --chat-prompt-seed write them into
+# x-ray (type=prompt, memory_key=prompt:<name>) only if they are missing.
+COPY --chmod=0644 --from=alwayson docs/reflection-system-prompt.md docs/chat-system-prompt.md /etc/alwayson/prompts/
 COPY --chmod=0644 k8s-mcp.toml /etc/alwayson/k8s-mcp.toml
 # the mode of the checkout depends on the umask: set it here
 COPY --chmod=0755 entrypoint.sh /entrypoint.sh

@@ -16,9 +16,11 @@
 #   OPENAI_API_KEY  the model key; without it a placeholder is created so the
 #                   default agents start, and they cannot answer until it is set
 #   ATE_VERSION     kubectl-ate release (default v1.0.1)
-#   GEMINI_API_KEY, MCP_XRAY_TOKEN, GITHUB_PERSONAL_ACCESS_TOKEN
-#                   alwayson's Gemini key, x-ray agent token (tenant alwayson)
-#                   and GitHub token; each unset one gets a placeholder
+#   ANTHROPIC_API_KEY, MCP_XRAY_TOKEN, GITHUB_PERSONAL_ACCESS_TOKEN
+#                   alwayson's Claude key (--llm=anthropic), x-ray agent token
+#                   (tenant alwayson) and GitHub token; each unset one gets a
+#                   placeholder. GITHUB_PERSONAL_ACCESS_TOKEN falls back to
+#                   `gh auth token` when the gh CLI is signed in.
 set -euo pipefail
 umask 077
 
@@ -210,13 +212,16 @@ alwayson_secret() { # secret key
     log "WARNING: $2 is not set; $1 holds a placeholder"
   fi
 }
-alwayson_secret alwayson-gemini GEMINI_API_KEY
+if [ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ] && command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
+  GITHUB_PERSONAL_ACCESS_TOKEN="$(gh auth token)"
+fi
+alwayson_secret alwayson-anthropic ANTHROPIC_API_KEY
 alwayson_secret alwayson-xray   MCP_XRAY_TOKEN
 alwayson_secret alwayson-github GITHUB_PERSONAL_ACCESS_TOKEN
 
 # The keys the egress gateway adds for the alwayson AX Task: copies in
 # ax-system, labelled so Substrate may hand them out.
-for s in alwayson-gemini alwayson-github; do
+for s in alwayson-anthropic alwayson-github; do
   kubectl -n alwayson get secret "$s" -o json \
     | jq '{apiVersion, kind, type, data, metadata: {name: .metadata.name, namespace: "ax-system", labels: {"ax.io/credential": "true"}}}' \
     | kubectl apply -f - >/dev/null

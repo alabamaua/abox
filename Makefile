@@ -11,6 +11,7 @@ help:
 	@echo "  alwayson-xray  - Give alwayson its x-ray keys (XRAY_ADMIN_TOKEN=...)"
 	@echo "  alwayson-publish - Build and push the alwayson image and chart"
 	@echo "  studio     - Install the AX CLI and AX Studio and (re)start Studio on :8080"
+	@echo "  releases-local - Build alwayson (../alwayson) and push it, the chart and releases/ to the kind registry"
 
 run:
 	@bash scripts/setup.sh
@@ -67,4 +68,7 @@ push:
 studio:
 	@bash scripts/ax.sh
 
-.PHONY: alwayson-xray alwayson-publish studio
+releases-local:
+	@bash scripts/releases-local.sh
+
+.PHONY: alwayson-xray alwayson-publish studio releases-local

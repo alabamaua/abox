@@ -41,8 +41,27 @@ resource "kind_cluster" "this" {
       EOT
       ]
     }
+    # Registry hosts come from /etc/containerd/certs.d, where
+    # terraform_data.registry_hosts below tells the nodes that the local
+    # registry (kind-registry:5000) speaks plain HTTP.
+    containerd_config_patches = [<<-EOT
+      [plugins."io.containerd.grpc.v1.cri".registry]
+        config_path = "/etc/containerd/certs.d"
+    EOT
+    ]
     # kube-proxy runs in kind's default (iptables) mode, which is what Agent
     # Substrate is built and tested on. This cluster used to set ipvs.
   }
 }
 
+
+# The local registry (scripts/registry.sh): images and charts built from this
+# checkout and ../alwayson. Written on every node right after kind makes them,
+# before Flux asks for anything from it.
+resource "terraform_data" "registry_hosts" {
+  depends_on       = [kind_cluster.this]
+  triggers_replace = [kind_cluster.this.id]
+  provisioner "local-exec" {
+    command = "bash ${path.module}/../scripts/registry.sh nodes ${var.cluster_name}"
+  }
+}
