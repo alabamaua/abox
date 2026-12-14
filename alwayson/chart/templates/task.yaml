@@ -88,6 +88,11 @@ spec:
                 - --xray-map={{ .Values.xrayMap }}
                 - --reflection-prompt-seed=/etc/alwayson/prompts/reflection-system-prompt.md
                 - --chat-prompt-seed=/etc/alwayson/prompts/chat-system-prompt.md
+                - --scheduler={{ .Values.scheduler.enabled }}
+                - --scheduler-max-jobs={{ .Values.scheduler.maxJobs }}
+                # no actor tools here: ax-server's NetworkPolicy admits no
+                # Substrate worker or egress-gateway traffic (actors do not
+                # control AX); the Deployment has them
                 env:
                 - {name: ANTHROPIC_API_KEY, value: replaced-by-egress}
                 - {name: MCP_XRAY_TOKEN, value: replaced-by-egress}

@@ -41,6 +41,11 @@ spec:
             - --xray-map={{ .Values.xrayMap }}
             - --reflection-prompt-seed=/etc/alwayson/prompts/reflection-system-prompt.md
             - --chat-prompt-seed=/etc/alwayson/prompts/chat-system-prompt.md
+            - --scheduler={{ .Values.scheduler.enabled }}
+            - --scheduler-max-jobs={{ .Values.scheduler.maxJobs }}
+            - --actor-server={{ .Values.actors.server }}
+            - --actor-actions={{ .Values.actors.actions }}
+            - --actor-self={{ .Values.task.name }}
           envFrom:
             - secretRef:
                 name: alwayson-anthropic

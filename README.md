@@ -169,6 +169,19 @@ read by `make seed`; unset ones get a placeholder. The task is given a token of 
 `alwayson/alwayson-actor` (read-only) as an environment value, because an actor cannot mount one.
 `make alwayson-publish` builds and pushes the image and the chart.
 
+### Scheduled jobs and actors
+
+Ask the chat for something later, e.g. *"cluster report in 5 min"* or *"every hour check flux"*: the agent calls
+`schedule_task`, and when the job is due a headless chat run writes the result to the log (`report=true`), to
+x-ray memory (`type=report`) and to the UI **Tasks** page. Pending jobs are saved in x-ray
+(`type=scheduled_task`), so they survive a restart; `list_scheduled_tasks` / `cancel_scheduled_task` manage them.
+Values `scheduler.enabled` / `scheduler.maxJobs`.
+
+The Deployment can also see AX tasks (Agent Substrate actors) with `list_actors` / `get_actor`, through the `ax`
+CLI and ax-server (`actors.server`). `actors.actions: true` adds `suspend_actor` / `resume_actor`; the agent's
+own task is never suspended. The AX Task has no actor tools: ax-server's NetworkPolicy admits no traffic from
+Substrate actors.
+
 ## Adding components
 
 1. Put CRD charts in `releases/crds/` as HelmReleases (a chart that ships its own CRDs, like x-ray, needs no entry there).

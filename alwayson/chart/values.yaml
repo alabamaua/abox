@@ -4,7 +4,7 @@ image:
   # localhost:5001 is that registry by the name both containerd (certs.d,
   # scripts/registry.sh) and atelet (--localhost-registry-replacement) map.
   repository: localhost:5001/alwayson
-  digest: sha256:0961d43e1f09149da6c81eba586402c2eb7819c4dafb7df65a74cdbd3aead07a
+  digest: sha256:ee7c93565a65e8c62e5f4a2f3355f0df49bf312330e2294c8acca97c24626050
 workspace: abox
 xrayMap: trial-triage-services
 # Claude over the Messages API, keyed by ANTHROPIC_API_KEY (Secret
@@ -13,6 +13,19 @@ claudeModel: sonnet
 # GitHub owners the gh MCP server may read; empty allows any owner the token
 # can see.
 githubOwner: ""
+# Actor management: chat tools list_actors / get_actor over AX tasks, through
+# the ax CLI in the image and ax-server. actions adds suspend_actor and
+# resume_actor (the agent's own task, task.name, is never suspended). Only the
+# Deployment: ax-server's NetworkPolicy admits no traffic from Substrate actors.
+actors:
+  server: http://ax-server.ax-system.svc.cluster.local:8080
+  actions: false
+# Scheduled jobs from chat ("cluster report in 5 min"): the result is logged,
+# saved in x-ray (type=report) and shown on the UI Tasks page; pending jobs are
+# saved in x-ray and survive a restart.
+scheduler:
+  enabled: true
+  maxJobs: 20
 pod:
   # In-cluster, with the pod's own x-ray key (Secret alwayson-xray).
   xrayURL: http://xray.xray.svc.cluster.local/mcp/t/alwayson
