@@ -66,6 +66,18 @@ spec:
   upgrade:
     remediation:
       retries: -1
+  # The model provider of the default ModelConfig. `make seed` writes this
+  # ConfigMap (providers.default, plus providers.<p>.model when $KAGENT_MODEL
+  # is set) from the keys it finds, so the published artifact stays
+  # provider-neutral. Without the ConfigMap the chart default, openAI, applies.
+  # The label on the ConfigMap makes Flux reconcile as soon as it changes.
+  # Inline `values` are merged after valuesFrom and would override it, so
+  # `providers` must not be set below.
+  valuesFrom:
+    - kind: ConfigMap
+      name: kagent-model
+      valuesKey: values.yaml
+      optional: true
   values:
     # Image tags must be set explicitly. Left unset, the chart falls back to
     # .Chart.Version for the controller and UI images, which Flux has made
@@ -101,10 +113,10 @@ spec:
     # bundled object store.
     harnesses:
       enabled: true
-    # The chart reads the key from the Secret kagent-openai, which `make seed`
-    # creates from $OPENAI_API_KEY.
-    providers:
-      default: openAI
+    # No `providers` here: the provider comes from the ConfigMap kagent-model
+    # (valuesFrom above). The chart reads the key from the Secret kagent-openai
+    # (OPENAI_API_KEY) or kagent-anthropic (ANTHROPIC_API_KEY), which
+    # `make seed` creates.
 ---
 apiVersion: gateway.networking.k8s.io/v1beta1
 kind: ReferenceGrant

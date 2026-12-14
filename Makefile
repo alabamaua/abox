@@ -6,7 +6,7 @@ help:
 	@echo "  tools      - Install necessary tools only"
 	@echo "  tofu       - Initialize OpenTofu"
 	@echo "  apply      - Apply OpenTofu configuration"
-	@echo "  seed       - Create the kagent/Substrate Secrets (CA pools, DB passwords, OPENAI_API_KEY)"
+	@echo "  seed       - Create the kagent/Substrate Secrets (CA pools, DB passwords, OPENAI_API_KEY or ANTHROPIC_API_KEY)"
 	@echo "  fix-egress - Repair nested-Docker egress (Codespaces) and verify nodes"
 	@echo "  alwayson-image - Build the alwayson image and load it into kind"
 	@echo "  alwayson       - Run alwayson as a Deployment (alwayson/standalone)"

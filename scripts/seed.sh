@@ -6,15 +6,22 @@
 # Safe to run again: pools and passwords that exist are left alone (a pool or a
 # password that changed would no longer match the identities and the database
 # volume made from it); the connection-string Secrets are rebuilt from the
-# passwords; the model key is replaced when $OPENAI_API_KEY is set.
+# passwords; a model key is replaced when its variable is set.
 #
 # Values travel through 0600 files in a private temporary directory, never on a
 # command line.
 #
 # Environment:
 #   KUBECONFIG      the cluster (default ~/.kube/config)
-#   OPENAI_API_KEY  the model key; without it a placeholder is created so the
-#                   default agents start, and they cannot answer until it is set
+#   OPENAI_API_KEY, ANTHROPIC_API_KEY
+#                   the model key. With exactly one set, its provider becomes
+#                   the default agents' provider. Without the chosen provider's
+#                   key a placeholder is created so the agents start, and they
+#                   cannot answer until it is set
+#   KAGENT_PROVIDER openAI or anthropic: chooses the provider when both keys
+#                   are set, or switches without passing a key again
+#   KAGENT_MODEL    the model, e.g. claude-sonnet-5-5 (default: the chart's,
+#                   gpt-4.1-mini or claude-haiku-4-5)
 #   ATE_VERSION     kubectl-ate release (default v1.0.1)
 #   GEMINI_API_KEY, MCP_XRAY_TOKEN, GITHUB_PERSONAL_ACCESS_TOKEN
 #                   alwayson's Gemini key, x-ray agent token (tenant alwayson)
@@ -149,18 +156,71 @@ else
   log "made ego-otlp-token"
 fi
 
-# The model key the default agents use.
-if [ -n "${OPENAI_API_KEY:-}" ]; then
-  printf '%s' "$OPENAI_API_KEY" > "$tmp/openai"
-  kubectl -n kagent create secret generic kagent-openai \
-    --from-file=OPENAI_API_KEY="$tmp/openai" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
-  log "kagent-openai set from OPENAI_API_KEY"
-elif ! have kagent kagent-openai; then
-  printf 'unset' > "$tmp/openai"
-  kubectl -n kagent create secret generic kagent-openai --from-file=OPENAI_API_KEY="$tmp/openai"
-  log "WARNING: OPENAI_API_KEY is not set; kagent-openai holds a placeholder and agents cannot answer"
-  log "         export OPENAI_API_KEY=... and run 'make seed' again"
+# The model provider and key the default agents use.
+#
+# The provider goes into the ConfigMap kagent-model, which the kagent
+# HelmRelease reads through valuesFrom (releases/kagent.yaml). It is written
+# only when the choice is clear: $KAGENT_PROVIDER, or exactly one of
+# $OPENAI_API_KEY / $ANTHROPIC_API_KEY set. Otherwise the existing choice is
+# kept, and with no ConfigMap the chart default, openAI, applies.
+case "${KAGENT_PROVIDER:-}" in
+  "")                provider="" ;;
+  openai|openAI)     provider=openAI ;;
+  anthropic)         provider=anthropic ;;
+  *) echo "seed: KAGENT_PROVIDER must be openAI or anthropic, not '$KAGENT_PROVIDER'" >&2; exit 1 ;;
+esac
+if [ -z "$provider" ]; then
+  if [ -n "${ANTHROPIC_API_KEY:-}" ] && [ -z "${OPENAI_API_KEY:-}" ]; then
+    provider=anthropic
+  elif [ -n "${OPENAI_API_KEY:-}" ] && [ -z "${ANTHROPIC_API_KEY:-}" ]; then
+    provider=openAI
+  elif [ -n "${OPENAI_API_KEY:-}" ]; then
+    log "both OPENAI_API_KEY and ANTHROPIC_API_KEY are set; keeping the current provider"
+    log "         set KAGENT_PROVIDER=openAI or KAGENT_PROVIDER=anthropic to choose"
+  fi
 fi
+if [ -n "${KAGENT_MODEL:-}" ]; then
+  [[ "$KAGENT_MODEL" =~ ^[A-Za-z0-9._:/@-]+$ ]] \
+    || { echo "seed: KAGENT_MODEL has characters a model name does not use" >&2; exit 1; }
+  [ -n "$provider" ] || { echo "seed: KAGENT_MODEL needs a provider: set KAGENT_PROVIDER or one model key" >&2; exit 1; }
+fi
+
+if [ -n "$provider" ]; then
+  {
+    echo "providers:"
+    echo "  default: $provider"
+    if [ -n "${KAGENT_MODEL:-}" ]; then
+      echo "  $provider:"
+      echo "    model: \"$KAGENT_MODEL\""
+    fi
+  } > "$tmp/model-values.yaml"
+  kubectl -n kagent create configmap kagent-model --from-file=values.yaml="$tmp/model-values.yaml" \
+    --dry-run=client -o yaml \
+    | kubectl label --local -f - reconcile.fluxcd.io/watch=Enabled -o yaml \
+    | kubectl apply -f - >/dev/null
+  log "kagent-model: provider $provider${KAGENT_MODEL:+, model $KAGENT_MODEL}"
+else
+  provider="$(kubectl -n kagent get configmap kagent-model -o jsonpath='{.data.values\.yaml}' 2>/dev/null \
+    | awk '$1 == "default:" {print $2}' || true)"
+  provider="${provider:-openAI}"
+  log "kagent-model: provider $provider (unchanged)"
+fi
+
+model_key() { # SECRET VARIABLE PROVIDER
+  if [ -n "${!2:-}" ]; then
+    printf '%s' "${!2}" > "$tmp/v"
+    kubectl -n kagent create secret generic "$1" --from-file="$2=$tmp/v" \
+      --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+    log "$1 set from $2"
+  elif [ "$3" = "$provider" ] && ! have kagent "$1"; then
+    printf 'unset' > "$tmp/v"
+    kubectl -n kagent create secret generic "$1" --from-file="$2=$tmp/v"
+    log "WARNING: $2 is not set; $1 holds a placeholder and agents cannot answer"
+    log "         export $2=... and run 'make seed' again"
+  fi
+}
+model_key kagent-openai    OPENAI_API_KEY    openAI
+model_key kagent-anthropic ANTHROPIC_API_KEY anthropic
 
 # alwayson (alwayson/): one Secret per key, read by the Deployment through
 # envFrom and by the actor's egress policy. Replaced when the variable is set.

@@ -93,8 +93,8 @@ cd ..
 
 # Secrets the kagent 1.0 / Agent Substrate releases need and Git must not hold
 # (CA pools, database passwords, the model key). Flux reconciles the releases
-# on its own; their pods wait for these and then start. Set OPENAI_API_KEY
-# first for agents that can answer.
+# on its own; their pods wait for these and then start. Set OPENAI_API_KEY or
+# ANTHROPIC_API_KEY first for agents that can answer.
 log "Creating kagent and Substrate secrets..."
 bash "${SCRIPT_DIR}/seed.sh"
 

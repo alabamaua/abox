@@ -20,7 +20,9 @@
 ## Quickstart
 
 ```bash
-export OPENAI_API_KEY=...   # the default agents' model key (optional: without it agents start but cannot answer)
+export OPENAI_API_KEY=...      # the default agents' model key (optional: without it agents start but cannot answer)
+# or, for Claude:
+export ANTHROPIC_API_KEY=...   # agents use Anthropic (claude-haiku-4-5 unless KAGENT_MODEL is set)
 make run
 ```
 
@@ -67,13 +69,28 @@ kubectl -n xray logs deploy/xray -c xray | grep -A4 'X-Ray: no working admin'
 
 Only the token's hash is stored, so a lost token cannot be shown again.
 
-Without `OPENAI_API_KEY` the default agents start with a placeholder key and cannot answer. To set it later:
+Without a model key the default agents start with a placeholder key and cannot answer. To set it later:
 
 ```bash
-export OPENAI_API_KEY=...
-make seed                                   # replaces the kagent-openai Secret; existing pools, passwords and tokens are kept
+export OPENAI_API_KEY=...                   # or ANTHROPIC_API_KEY=...
+make seed                                   # replaces the kagent-openai (or kagent-anthropic) Secret; existing pools, passwords and tokens are kept
 kubectl -n kagent rollout restart deploy    # pods read the key when they start
 ```
+
+**Model provider.** `make seed` picks the provider of the default ModelConfig and writes it to the ConfigMap
+`kagent-model`. The kagent HelmRelease reads that ConfigMap through `valuesFrom`, and Flux reconciles as soon as
+it changes:
+
+| Set | Provider |
+|---|---|
+| only `ANTHROPIC_API_KEY` | `anthropic` (Secret `kagent-anthropic`) |
+| only `OPENAI_API_KEY` | `openAI` (Secret `kagent-openai`) |
+| both | the current one is kept; choose with `KAGENT_PROVIDER=openAI` or `anthropic` |
+| neither | the current one is kept (`openAI` on a new cluster) |
+
+`KAGENT_PROVIDER` also switches between providers whose keys are already stored, without passing a key again.
+`KAGENT_MODEL` sets the model, for example `KAGENT_MODEL=claude-sonnet-5-5`. It is stored together with the
+provider, so a later `make seed` that writes the provider without it goes back to the chart's default model.
 
 `make seed` is safe to run again: CA pools, database passwords and tokens that exist are never regenerated, because the database volume and the issued identities depend on them.
 
