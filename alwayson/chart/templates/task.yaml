@@ -55,8 +55,11 @@ spec:
                 - https:
                     hostnames: [api.anthropic.com]
                     effects:
+                      # The Go SDK (anthropic-sdk-go v2) sends ANTHROPIC_API_KEY
+                      # as "Authorization: Bearer <key>", not x-api-key: the
+                      # gateway replaces only the header it names.
                       replaceHeaders:
-                      - {header: x-api-key, credentialUri: "ate-secret://k8s.io/default/ax-system/alwayson-anthropic/ANTHROPIC_API_KEY"}
+                      - {header: Authorization, prefix: "Bearer ", credentialUri: "ate-secret://k8s.io/default/ax-system/alwayson-anthropic/ANTHROPIC_API_KEY"}
                 - https:
                     hostnames: [api.github.com, raw.githubusercontent.com]
                     effects:
