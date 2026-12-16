@@ -40,6 +40,7 @@ resource "kubectl_manifest" "rsip" {
     spec:
       type: OCIArtifactTag
       url: ${var.oci_registry}/${var.releases_artifact}
+      insecure: ${var.releases_insecure}
       filter:
         # Pinned to main's own last release. flux-push.yaml fires on any v*
         # tag and, until it learned to separate branches, pushed every tag
@@ -82,6 +83,7 @@ resource "kubectl_manifest" "rset" {
           namespace: flux-system
         spec:
           interval: 2m
+          insecure: ${var.releases_insecure}
           url: ${var.oci_registry}/${var.releases_artifact}
           ref:
             tag: "<< inputs.tag >>"

@@ -10,6 +10,7 @@ help:
 	@echo "  fix-egress - Repair nested-Docker egress (Codespaces) and verify nodes"
 	@echo "  alwayson-xray  - Give alwayson its x-ray keys (XRAY_ADMIN_TOKEN=...)"
 	@echo "  alwayson-publish - Build and push the alwayson image and chart"
+	@echo "  releases-local - Build alwayson (../alwayson-td) and push it, the chart and releases/ to the kind registry"
 	@echo "  studio     - Install the AX CLI and AX Studio and (re)start Studio on :8080"
 	@echo "  demo       - Break demo-web (Deployment + Application); demo-fix repairs it, demo-down removes it"
 
@@ -99,3 +100,8 @@ rsi-reject:
 # Open every page of the demo (run in the codespace).
 ui:
 	@bash scripts/ui.sh
+
+releases-local:
+	@bash scripts/releases-local.sh
+
+.PHONY: releases-local

@@ -78,6 +78,12 @@ bash "${SCRIPT_DIR}/fix-docker-acl.sh"
 log "Checking Docker egress..."
 bash "${SCRIPT_DIR}/fix-egress.sh"
 
+# This branch runs its own checkout: the alwayson image and chart (from
+# ../alwayson-td) and the releases bundle go to the local registry, which the
+# bootstrap points Flux at (bootstrap/variables.tf).
+log "Publishing this checkout to the local registry..."
+bash "${SCRIPT_DIR}/releases-local.sh"
+
 # Initialize Tofu
 log "Running tofu init..."
 cd bootstrap
