@@ -19,7 +19,11 @@
 #   GEMINI_API_KEY, MCP_XRAY_TOKEN, GITHUB_PERSONAL_ACCESS_TOKEN
 #   RUNWAY_API_TOKEN      optional: alwayson's video call
 #                   alwayson's Gemini key, x-ray agent token (tenant alwayson)
-#                   and GitHub token; each unset one gets a placeholder
+#                   and GitHub token; each unset one gets a placeholder.
+#                   GITHUB_PERSONAL_ACCESS_TOKEN falls back to `gh auth token`.
+#   ANTHROPIC_API_KEY     Claude for alwayson's leader and spots, instead of
+#                   Workload Identity Federation (releases/alwayson.yaml sets
+#                   durable.anthropicApiKey on this branch)
 set -euo pipefail
 umask 077
 
@@ -235,6 +239,9 @@ alwayson_secret() { # secret key
     log "WARNING: $2 is not set; $1 holds a placeholder"
   fi
 }
+if [ -z "${GITHUB_PERSONAL_ACCESS_TOKEN:-}" ] && command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
+  GITHUB_PERSONAL_ACCESS_TOKEN="$(gh auth token)"
+fi
 alwayson_secret alwayson-gemini GEMINI_API_KEY
 alwayson_secret alwayson-xray   MCP_XRAY_TOKEN
 alwayson_secret alwayson-github GITHUB_PERSONAL_ACCESS_TOKEN
@@ -356,6 +363,18 @@ fi
 #   $IDENTITY/ids.env   ANTHROPIC_RULE, ANTHROPIC_ORG, ANTHROPIC_ACCOUNT, ANTHROPIC_WORKSPACE
 # The leader trades the key for short-lived access tokens and keeps the current
 # one in ax-system/alwayson-anthropic, which the spots' egress gateway adds.
+if [ -n "${ANTHROPIC_API_KEY:-}" ]; then
+  # An API key instead: the leader reads alwayson-anthropic-key and the spots'
+  # egress gateway adds the copy in ax-system (the leader also keeps it there).
+  alwayson_secret alwayson-anthropic-key ANTHROPIC_API_KEY
+  printf '%s' "$ANTHROPIC_API_KEY" > "$tmp/anthropic"
+  kubectl -n ax-system create secret generic alwayson-anthropic --from-file=ACCESS_TOKEN="$tmp/anthropic" \
+    --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  kubectl -n ax-system label --overwrite secret alwayson-anthropic ax.io/credential=true >/dev/null
+  log "alwayson-anthropic set from ANTHROPIC_API_KEY"
+  log "done"
+  exit 0
+fi
 IDENTITY="${ALWAYSON_IDENTITY:-/workspaces/.alwayson-identity}"
 if [ ! -s "$IDENTITY/key.pem" ]; then
   ( umask 077; mkdir -p "$IDENTITY"
