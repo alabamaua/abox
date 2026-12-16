@@ -31,6 +31,10 @@ COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certifica
 COPY --from=ax /ax /usr/local/bin/ax
 COPY --from=github /server/github-mcp-server /usr/local/bin/github-mcp-server
 COPY --from=kubernetes /app/kubernetes-mcp-server /usr/local/bin/kubernetes-mcp-server
+# Made first, with mode 0755: a COPY --chmod would create /etc/alwayson with
+# the file's mode, and uid 65532 could not enter it (kubernetes-mcp-server
+# stats conf.d next to its config).
+RUN mkdir -p /etc/alwayson/conf.d
 COPY --chmod=0644 k8s-mcp.toml /etc/alwayson/k8s-mcp.toml
 # the mode of the checkout depends on the umask: set it here
 COPY --chmod=0755 entrypoint.sh /entrypoint.sh

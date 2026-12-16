@@ -4,7 +4,7 @@ image:
   # localhost:5001 is that registry by the name both containerd (certs.d,
   # scripts/registry.sh) and atelet (--localhost-registry-replacement) map.
   repository: localhost:5001/alwayson
-  digest: sha256:22f536ff1cda47714b0e214278a2f3b513123c21a6e5866e9ac33c2741f7985f
+  digest: sha256:66eb9976b7e2a59fb1439e4f616b8ae0b4c57e60956fc547ccffeb8cfdb2fe38
 workspace: abox
 # Watch Applications (releases/application.yaml): a workload that is Ready
 # again closes its issues, which Warning events alone never could.
