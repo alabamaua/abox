@@ -6,6 +6,10 @@ image:
   repository: localhost:5001/alwayson
   digest: sha256:c867e07f4c6f44478075882bc49bf7fa570d2e461f2928b16ac4c7c4de5c0ce0
 workspace: abox
+# The agent's own model (decisions, reflection, chat): gemini (with voice) or
+# anthropic (Claude on durable.model by the API key; needs an image with
+# --llm=anthropic and durable.anthropicApiKey).
+llm: gemini
 # Watch Applications (releases/application.yaml): a workload that is Ready
 # again closes its issues, which Warning events alone never could.
 watchApplications: true

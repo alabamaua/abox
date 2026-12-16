@@ -38,9 +38,21 @@ spec:
             - --mcp-server=gh=cmd:github-mcp-server stdio --read-only
             - --xray-map={{ .Values.xrayMap }}
             - --xray-memory-map={{ .Values.xrayMemoryMap }}
+            {{- if eq .Values.llm "anthropic" }}
+            {{- if not (and .Values.durable.enabled .Values.durable.anthropicApiKey) }}
+            {{- fail "llm: anthropic needs durable.enabled and durable.anthropicApiKey (the key file)" }}
+            {{- end }}
+            # The agent itself: decision, reflection and chat on Claude (the API
+            # key in Secret alwayson-anthropic-key); no voice.
+            - --llm=anthropic
+            - --claude-model={{ .Values.durable.model }}
+            - --chat-model={{ .Values.durable.model }}
+            - --reflection-model={{ .Values.durable.model }}
+            {{- else }}
             # The agent itself: decision, reflection, chat and voice on Gemini.
             - --gemini
             - --gemini-auth=apikey
+            {{- end }}
             - --reflection-prompt-seed=/prompts/reflection-system-prompt.md
             - --chat-prompt-seed=/prompts/chat-system-prompt.md
             # The agent's own reflection may close an issue it sees gone.
@@ -91,6 +103,9 @@ spec:
             {{- end }}
           env:
             - {name: GEMINI_API_KEY_FILE, value: /gemini/GEMINI_API_KEY}
+            {{- if eq .Values.llm "anthropic" }}
+            - {name: ANTHROPIC_API_KEY_FILE, value: /anthropic/ANTHROPIC_API_KEY}
+            {{- end }}
             - {name: AX_SERVER, value: "{{ .Values.task.axServer }}"}
             {{- if .Values.durable.traces.captureContent }}
             # Prompts, answers and tool results go on the spans, for ego to score.

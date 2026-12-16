@@ -60,3 +60,5 @@ spec:
     durable:
       # Claude by ANTHROPIC_API_KEY (`make seed`), not Workload Identity Federation.
       anthropicApiKey: true
+    # Decisions, reflection and chat on Claude too, not Gemini (no voice).
+    llm: anthropic
