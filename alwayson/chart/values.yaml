@@ -4,7 +4,7 @@ image:
   # localhost:5001 is that registry by the name both containerd (certs.d,
   # scripts/registry.sh) and atelet (--localhost-registry-replacement) map.
   repository: localhost:5001/alwayson
-  digest: sha256:c867e07f4c6f44478075882bc49bf7fa570d2e461f2928b16ac4c7c4de5c0ce0
+  digest: sha256:270386c2a55229acc0899242e7759b403966a22436a2117f7ace2e0ae31c3d20
 workspace: abox
 # The agent's own model (decisions, reflection, chat): gemini (with voice) or
 # anthropic (Claude on durable.model by the API key; needs an image with
