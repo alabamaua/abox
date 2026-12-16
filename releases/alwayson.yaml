@@ -2,11 +2,27 @@
 # Events, keeps issues in x-ray memory, serves a UI and MCP on port 8090. The
 # chart (alwayson/chart) runs it twice: a Deployment, and an AX Task (an Agent
 # Substrate actor that AX Studio lists). The agent and its sub-agents share one
-# x-ray tenant: `make alwayson-xray`. Image and chart: ghcr.io/triageagent-dev.
+# x-ray tenant: `make alwayson-xray`.
+#
+# THIS BRANCH (feat/temporal-demo-lab): image and chart live in the kind
+# registry (kind-registry:5000, plain HTTP). scripts/releases-local.sh builds
+# them from ../alwayson-td and this checkout and gives each push a new
+# 0.14.<n> chart version, which "0.14.x" follows.
 apiVersion: v1
 kind: Namespace
 metadata:
   name: alwayson
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: local-charts
+  namespace: flux-system
+spec:
+  type: oci
+  insecure: true
+  interval: 2m
+  url: oci://kind-registry:5000/charts
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
@@ -23,10 +39,11 @@ spec:
   chart:
     spec:
       chart: alwayson
-      version: "0.14.5"
+      version: "0.14.x"
+      interval: 2m
       sourceRef:
         kind: HelmRepository
-        name: triageagent
+        name: local-charts
         namespace: flux-system
   install:
     remediation:
@@ -37,4 +54,9 @@ spec:
   values:
     # The video call in the UI (alwayson/chart/values.yaml): our Runway character.
     avatar:
-      id: 9fc66a67-a624-4dc4-bfb0-01b65c44f2fa
+      # Off locally (Runway bills by the minute); upstream sets
+      # 9fc66a67-a624-4dc4-bfb0-01b65c44f2fa.
+      id: ""
+    durable:
+      # Claude by ANTHROPIC_API_KEY (`make seed`), not Workload Identity Federation.
+      anthropicApiKey: true

@@ -59,12 +59,18 @@ spec:
             - --otlp-endpoint={{ .Values.durable.traces.endpoint }}
             - --otlp-token-file=/ego/OTLP_TOKEN
             - --agent-model={{ .Values.durable.model }}
+            {{- if .Values.durable.anthropicApiKey }}
+            # An API key (Secret alwayson-anthropic-key, `make seed`) instead
+            # of Workload Identity Federation.
+            - --anthropic-api-key-file=/anthropic/ANTHROPIC_API_KEY
+            {{- else }}
             - --anthropic-identity-key=/identity/key.pem
             - --anthropic-issuer={{ .Values.durable.anthropicIssuer }}
             - --anthropic-federation-rule=$(ANTHROPIC_RULE)
             - --anthropic-organization=$(ANTHROPIC_ORG)
             - --anthropic-service-account=$(ANTHROPIC_ACCOUNT)
             - --anthropic-workspace=$(ANTHROPIC_WORKSPACE)
+            {{- end }}
             - --anthropic-egress-secret=ax-system/alwayson-anthropic
             # The loops on Temporal; each pass is a sub-agent on ATE.
             - --spot-reflection-interval={{ .Values.durable.reflectionInterval }}
@@ -95,8 +101,10 @@ spec:
             - {name: RUNWAYML_API_SECRET_FILE, value: /runway/RUNWAYML_API_SECRET}
             {{- end }}
           envFrom:
+            {{- if not .Values.durable.anthropicApiKey }}
             - configMapRef:
                 name: alwayson-anthropic
+            {{- end }}
             - secretRef:
                 name: alwayson-xray
             - secretRef:
@@ -140,7 +148,11 @@ spec:
             - {name: kube, mountPath: /kube, readOnly: true}
             {{- if .Values.durable.enabled }}
             - {name: ego, mountPath: /ego, readOnly: true}
+            {{- if .Values.durable.anthropicApiKey }}
+            - {name: anthropic, mountPath: /anthropic, readOnly: true}
+            {{- else }}
             - {name: identity, mountPath: /identity, readOnly: true}
+            {{- end }}
             {{- end }}
             {{- if .Values.durable.matrix.url }}
             - {name: matrix, mountPath: /matrix, readOnly: true}
@@ -177,10 +189,17 @@ spec:
           secret:
             secretName: alwayson-ego
             defaultMode: 0440
+        {{- if .Values.durable.anthropicApiKey }}
+        - name: anthropic
+          secret:
+            secretName: alwayson-anthropic-key
+            defaultMode: 0440
+        {{- else }}
         - name: identity
           secret:
             secretName: alwayson-identity
             defaultMode: 0440
+        {{- end }}
         {{- end }}
         {{- if .Values.durable.matrix.url }}
         - name: matrix

@@ -1,5 +1,9 @@
 image:
-  repository: ghcr.io/triageagent-dev/alwayson
+  # Built from ../alwayson-td (fork branch feat/temporal-demo-apikey) and pushed
+  # to the kind registry by scripts/releases-local.sh, which writes the digest.
+  # localhost:5001 is that registry by the name both containerd (certs.d,
+  # scripts/registry.sh) and atelet (--localhost-registry-replacement) map.
+  repository: localhost:5001/alwayson
   digest: sha256:22f536ff1cda47714b0e214278a2f3b513123c21a6e5866e9ac33c2741f7985f
 workspace: abox
 # Watch Applications (releases/application.yaml): a workload that is Ready
@@ -43,6 +47,10 @@ durable:
   # Identity Federation (see scripts/seed.sh); the ids are not in this file.
   model: claude-haiku-5-5
   anthropicIssuer: https://alwayson.abox.internal
+  # true: Claude by an API key instead (Secret alwayson/alwayson-anthropic-key,
+  # key ANTHROPIC_API_KEY; needs an image with --anthropic-api-key-file). The
+  # leader copies it to ax-system/alwayson-anthropic for the spots' egress.
+  anthropicApiKey: false
   # The loops on Temporal. Each pass is a sub-agent on ATE: reflection looks for
   # patterns in the issues that changed, reasoning builds knowledge from issues
   # and patterns. Nothing changed, no sub-agent. 0 turns a loop off.
