@@ -68,6 +68,11 @@ spec:
       - name: GEMINI_API_KEY
         valueFrom:
           secretKeyRef: {name: ego-judge, key: GEMINI_API_KEY, optional: true}
+      # THIS BRANCH (feat/temporal-demo-lab): the judge is Claude, on the key
+      # `make seed` copies from ANTHROPIC_API_KEY.
+      - name: ANTHROPIC_API_KEY
+        valueFrom:
+          secretKeyRef: {name: ego-judge, key: ANTHROPIC_API_KEY, optional: true}
       # A turn of an always-on agent is scored when its segment closes: two
       # quiet minutes here, 30 by default.
       - {name: EGO_SEGMENT_IDLE, value: 2m}
@@ -83,10 +88,10 @@ spec:
         profiles:
           - kind: "spot_*"
             maxInvocations: 1
-            evaluators: [{name: hallucinations_v1, judgeModel: gemini-3.8-flash}]
+            evaluators: [{name: hallucinations_v1, judgeModel: claude-sonnet-5-5}]
           - kind: leader_chat
             maxInvocations: 3
-            evaluators: [{name: hallucinations_v1, judgeModel: gemini-3.8-flash}]
+            evaluators: [{name: hallucinations_v1, judgeModel: claude-sonnet-5-5}]
       findings:
         every: 10m
         minSessions: 3

@@ -250,9 +250,11 @@ if [ -n "${RUNWAYML_API_SECRET:-}" ]; then
   alwayson_secret alwayson-runway RUNWAYML_API_SECRET
 fi
 
-# ego's judge reads the same model key (releases/ego.yaml).
+# ego's judge reads the same model keys (releases/ego.yaml): Gemini's, and
+# Claude's when ANTHROPIC_API_KEY is set (the judge on this branch).
 kubectl -n alwayson get secret alwayson-gemini -o json \
-  | jq '{apiVersion, kind, type, data, metadata: {name: "ego-judge", namespace: "ego"}}' \
+  | jq --arg a "${ANTHROPIC_API_KEY:-}" '{apiVersion, kind, type, metadata: {name: "ego-judge", namespace: "ego"},
+      data: (.data + (if $a == "" then {} else {ANTHROPIC_API_KEY: ($a | @base64)} end))}' \
   | kubectl apply -f - >/dev/null
 
 # The keys the egress gateway adds for the alwayson AX Task: copies in
